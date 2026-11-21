@@ -15,7 +15,8 @@ import { splitPhoneNumber } from "@/components/admin/countryCallingCodes";
 
 export function FacultyPage() {
   const { faculty, loading, error, refreshFaculty } = useFacultyManagement();
-  const { specialities, specialitiesLoading, specialitiesError } = useAdminData();
+  const { specialities, specialitiesLoading, specialitiesError } =
+    useAdminData();
   const [search, setSearch] = useState("");
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Faculty | undefined>();
@@ -52,7 +53,10 @@ export function FacultyPage() {
       404: "This faculty member could not be found.",
       409: "That email address or mobile number is already in use.",
     };
-    throw new Error(messages[response.status] || "The request could not be completed. Try again shortly.");
+    throw new Error(
+      messages[response.status] ||
+        "The request could not be completed. Try again shortly.",
+    );
   }
 
   async function saveFaculty(value: FacultyFormValue) {
@@ -65,7 +69,9 @@ export function FacultyPage() {
     setNotice("");
     try {
       const response = await fetch(
-        editing ? `/api/admin/faculties/${encodeURIComponent(String(editing.id))}` : "/api/admin/faculties",
+        editing
+          ? `/api/admin/faculties/${encodeURIComponent(String(editing.id))}`
+          : "/api/admin/faculties",
         {
           method: editing ? "PUT" : "POST",
           headers: { "Content-Type": "application/json" },
@@ -80,10 +86,16 @@ export function FacultyPage() {
       );
       await readResult(response);
       await refreshFaculty();
-      setNotice(editing ? "Faculty member updated." : "Faculty member created.");
+      setNotice(
+        editing ? "Faculty member updated." : "Faculty member created.",
+      );
       closeForm();
     } catch (saveError) {
-      setFormError(saveError instanceof Error ? saveError.message : "Could not save the faculty member.");
+      setFormError(
+        saveError instanceof Error
+          ? saveError.message
+          : "Could not save the faculty member.",
+      );
     } finally {
       setSaving(false);
     }
@@ -93,12 +105,19 @@ export function FacultyPage() {
     setActionError("");
     setNotice("");
     try {
-      const response = await fetch(`/api/admin/faculties/${encodeURIComponent(String(id))}`, { method: "DELETE" });
+      const response = await fetch(
+        `/api/admin/faculties/${encodeURIComponent(String(id))}`,
+        { method: "DELETE" },
+      );
       await readResult(response);
       await refreshFaculty();
       setNotice("Faculty member deleted.");
     } catch (deleteError) {
-      setActionError(deleteError instanceof Error ? deleteError.message : "Could not delete the faculty member.");
+      setActionError(
+        deleteError instanceof Error
+          ? deleteError.message
+          : "Could not delete the faculty member.",
+      );
     }
   }
   return (
@@ -112,7 +131,11 @@ export function FacultyPage() {
             className="primary"
             type="button"
             disabled={specialitiesLoading || specialities.length === 0}
-            onClick={() => { setEditing(undefined); setFormError(""); setFormOpen(true); }}
+            onClick={() => {
+              setEditing(undefined);
+              setFormError("");
+              setFormOpen(true);
+            }}
           >
             + Add faculty
           </button>
@@ -130,22 +153,49 @@ export function FacultyPage() {
         />
       </div>
       <section className="panel table-panel">
-        {specialitiesError && <p className="form-error" role="alert">Speciality choices could not be loaded: {specialitiesError}</p>}
-        {actionError && <p className="form-error" role="alert">{actionError}</p>}
-        {loading ? <div className="empty-state" role="status">Loading faculty…</div> : error ? (
+        {specialitiesError && (
+          <p className="form-error" role="alert">
+            Speciality choices could not be loaded: {specialitiesError}
+          </p>
+        )}
+        {actionError && (
+          <p className="form-error" role="alert">
+            {actionError}
+          </p>
+        )}
+        {loading ? (
+          <div className="empty-state" role="status">
+            Loading faculty…
+          </div>
+        ) : error ? (
           <div className="empty-state" role="alert">
             <p>{error}</p>
-            <button className="secondary" type="button" onClick={() => void refreshFaculty()}>Retry</button>
+            <button
+              className="secondary"
+              type="button"
+              onClick={() => void refreshFaculty()}
+            >
+              Retry
+            </button>
           </div>
         ) : (
           <FacultyTable
             rows={rows}
-            onEdit={(member) => { setEditing(member); setFormError(""); setFormOpen(true); }}
+            onEdit={(member) => {
+              setEditing(member);
+              setFormError("");
+              setFormOpen(true);
+            }}
             onDelete={(id) => void deleteFaculty(id)}
           />
         )}
       </section>
-      {notice && <div className="toast" role="status"><Check size={15} /><span>{notice}</span></div>}
+      {notice && (
+        <div className="toast" role="status">
+          <Check size={15} />
+          <span>{notice}</span>
+        </div>
+      )}
       {formOpen && (
         <FacultyForm
           initial={editing}

@@ -35,7 +35,8 @@ export function FacultyForm({
       email: String(data.get("email")),
       phone: `${String(data.get("phoneCode"))} ${String(data.get("phone"))}`,
       institute: String(data.get("institute")),
-      speciality: specialities.find((item) => item.id === specialityId)?.name || "",
+      speciality:
+        specialities.find((item) => item.id === specialityId)?.name || "",
       specialityId,
     });
   }
@@ -83,7 +84,10 @@ export function FacultyForm({
         </Field>
         <Field label="Mobile number" required>
           <div className="phone-number-fields">
-            <CountryCodeField name="phoneCode" defaultValue={initialPhone.phoneCode} />
+            <CountryCodeField
+              name="phoneCode"
+              defaultValue={initialPhone.phoneCode}
+            />
             <DigitsOnlyInput
               name="phone"
               defaultValue={initialPhone.mobile}
@@ -96,10 +100,17 @@ export function FacultyForm({
         <Field label="Speciality" required>
           <SelectField
             name="specialityId"
-            defaultValue={initial?.specialityId || options.find((item) => item.name === initial?.speciality)?.id || options[0]?.id}
+            defaultValue={
+              initial?.specialityId ||
+              options.find((item) => item.name === initial?.speciality)?.id ||
+              options[0]?.id
+            }
             required
             placeholder="Select speciality"
-            options={options.map(({ id, name }) => ({ value: id, label: name }))}
+            options={options.map(({ id, name }) => ({
+              value: id,
+              label: name,
+            }))}
           />
         </Field>
         <Field label="Hospital / medical college / institute" required>
@@ -110,14 +121,32 @@ export function FacultyForm({
             required
           />
         </Field>
-        {serverError && <p className="form-error" role="alert">{serverError}</p>}
-        {options.length === 0 && <p className="form-error" role="alert">No specialities are available. Load specialities before adding faculty.</p>}
+        {serverError && (
+          <p className="form-error" role="alert">
+            {serverError}
+          </p>
+        )}
+        {options.length === 0 && (
+          <p className="form-error" role="alert">
+            No specialities are available. Load specialities before adding
+            faculty.
+          </p>
+        )}
         <div className="drawer-actions">
-          <button type="button" className="secondary" onClick={onCancel} disabled={saving}>
+          <button
+            type="button"
+            className="secondary"
+            onClick={onCancel}
+            disabled={saving}
+          >
             Cancel
           </button>
           <button className="primary" disabled={saving || options.length === 0}>
-            {saving ? "Saving…" : initial ? "Save changes" : "Add faculty member"}
+            {saving
+              ? "Saving…"
+              : initial
+                ? "Save changes"
+                : "Add faculty member"}
           </button>
         </div>
       </form>

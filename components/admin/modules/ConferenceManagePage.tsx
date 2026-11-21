@@ -1,8 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useAdminData } from "@/components/admin/AdminDataProvider";
+import type { Conference } from "@/components/admin/model";
+import { getConferenceMessage, normalizeConference } from "@/lib/conferences";
 import { CouponManager } from "@/components/admin/CouponManager";
 import { HallForm, type Hall } from "@/components/admin/forms/HallForm";
 import { RowActions } from "@/components/admin/RowActions";
@@ -28,9 +30,46 @@ const demoHalls: Hall[] = [
 export function ConferenceManagePage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
-  const { conferences, users, couponsByConference, setCouponsByConference } =
-    useAdminData();
-  const conference = conferences.find((item) => item.id === Number(id));
+  const { users, couponsByConference, setCouponsByConference } = useAdminData();
+  const [conference, setConference] = useState<Conference | null>(null);
+  const [loadingConference, setLoadingConference] = useState(true);
+  const [conferenceError, setConferenceError] = useState("");
+  useEffect(() => {
+    let active = true;
+    fetch(`/api/admin/conferences/${encodeURIComponent(id)}`, {
+      cache: "no-store",
+    })
+      .then(async (response) => {
+        const payload = (await response.json().catch(() => null)) as {
+          data?: unknown;
+          message?: unknown;
+        } | null;
+        if (!response.ok || !payload || !payload.data)
+          throw new Error(
+            getConferenceMessage(payload, "Could not load this conference."),
+          );
+        const normalized = normalizeConference(payload.data);
+        if (!normalized)
+          throw new Error(
+            "The conference did not match the documented response schema.",
+          );
+        if (active) setConference(normalized);
+      })
+      .catch((error: unknown) => {
+        if (active)
+          setConferenceError(
+            error instanceof Error
+              ? error.message
+              : "Could not load this conference.",
+          );
+      })
+      .finally(() => {
+        if (active) setLoadingConference(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [id]);
   const [tab, setTab] = useState(tabs[0]);
   const [hallRows, setHallRows] = useState(demoHalls);
   const [hallFormOpen, setHallFormOpen] = useState(false);
@@ -44,7 +83,9 @@ export function ConferenceManagePage() {
     ["What is the role of robotic surgery?", "Dr. Vikram Rao", "18 min ago"],
     ["Can you share the latest guidelines?", "Dr. Kavita Shah", "42 min ago"],
   ]);
-  const coupons = conference ? couponsByConference[conference.id] || [] : [];
+  const coupons = conference
+    ? couponsByConference[String(conference.id)] || []
+    : [];
   const hallList = useMemo(
     () =>
       hallRows.filter(
@@ -115,10 +156,16 @@ export function ConferenceManagePage() {
     ]);
   }
 
+  if (loadingConference)
+    return (
+      <div className="empty-route" role="status">
+        Loading conference…
+      </div>
+    );
   if (!conference)
     return (
       <div className="empty-route">
-        <h1>Conference not found</h1>
+        <h1>{conferenceError || "Conference not found"}</h1>
         <button
           className="secondary"
           onClick={() => router.push("/conferences")}

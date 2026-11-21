@@ -1,15 +1,8 @@
 "use client";
 
 import { format } from "date-fns";
-import { Clock3 } from "lucide-react";
 import { DatePickerField } from "@/components/admin/DatePickerField";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { SelectField } from "@/components/admin/SelectField";
 import { useMemo, useState } from "react";
 
 type DateTimePickerFieldProps = {
@@ -55,20 +48,14 @@ export function DateTimePickerField({
         initialValue={initialDate}
         compact={compact}
       />
-      <input type="hidden" name={timeName} value={time} />
-      <Select value={time} onValueChange={setTime}>
-        <SelectTrigger className="time-select-trigger" aria-label={timeLabel}>
-          <Clock3 aria-hidden="true" />
-          <SelectValue placeholder="Select time" />
-        </SelectTrigger>
-        <SelectContent className="time-select-content" position="popper" align="start">
-          {timeOptions.map((option) => (
-            <SelectItem key={option} value={option}>
-              {formatTime(option)}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      <SelectField
+        name={timeName}
+        value={time}
+        onValueChange={setTime}
+        ariaLabel={timeLabel}
+        className="time-select-trigger"
+        options={timeOptions.map((option) => ({ value: option, label: formatTime(option) }))}
+      />
     </div>
   );
 }

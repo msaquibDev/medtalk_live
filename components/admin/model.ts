@@ -1,5 +1,5 @@
 export type Conference = {
-  id: number;
+  id: string | number;
   name: string;
   start: string;
   end?: string;
@@ -7,9 +7,14 @@ export type Conference = {
   accessLink?: string;
   banner?: string;
   amount: string;
-  type: "Paid" | "Free";
-  status: "Upcoming" | "Live" | "Recorded";
+  type: "Paid" | "Free" | "Restricted";
+  status: "Upcoming" | "Live" | "Past" | "Active" | "Inactive" | "Recorded";
   attendees: number;
+  specialityId?: string;
+  image?: string;
+  brochureUpload?: string;
+  startDateTime?: string;
+  endDateTime?: string;
 };
 
 export type Faculty = {

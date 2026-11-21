@@ -20,10 +20,12 @@ type SelectFieldProps = {
   onValueChange?: (value: string) => void;
   required?: boolean;
   className?: string;
+  contentClassName?: string;
+  ariaLabel?: string;
 };
 
 /** Shared select styled for the admin UI without opening a scroll-locking portal. */
-export function SelectField({ name, options, placeholder = "Select an option", defaultValue, value, onValueChange, required, className }: SelectFieldProps) {
+export function SelectField({ name, options, placeholder = "Select an option", defaultValue, value, onValueChange, required, className, contentClassName, ariaLabel }: SelectFieldProps) {
   const [internalValue, setInternalValue] = useState(defaultValue ?? "");
   const [open, setOpen] = useState(false);
   const selectedValue = value ?? internalValue;
@@ -37,7 +39,8 @@ export function SelectField({ name, options, placeholder = "Select an option", d
 
   return (
     <>
-      <select
+      <input
+        type="text"
         className="select-field-validation-proxy"
         name={name}
         value={selectedValue}
@@ -45,12 +48,7 @@ export function SelectField({ name, options, placeholder = "Select an option", d
         tabIndex={-1}
         aria-hidden="true"
         onChange={() => undefined}
-      >
-        <option value="" />
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>{option.label}</option>
-        ))}
-      </select>
+      />
       <DropdownMenu open={open} onOpenChange={setOpen} modal={false}>
         <DropdownMenuTrigger asChild>
           <button
@@ -58,7 +56,7 @@ export function SelectField({ name, options, placeholder = "Select an option", d
             className={`form-select-trigger ${className || ""}`}
             aria-haspopup="menu"
             aria-expanded={open}
-            aria-required={required || undefined}
+            aria-label={ariaLabel}
           >
             <span className={selectedOption ? "" : "select-field-placeholder"}>
               {selectedOption?.label || placeholder}
@@ -66,7 +64,7 @@ export function SelectField({ name, options, placeholder = "Select an option", d
             <ChevronDown className="select-field-chevron" size={17} aria-hidden="true" />
           </button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="select-field-menu">
+        <DropdownMenuContent align="start" className={`select-field-menu ${contentClassName || ""}`}>
           <DropdownMenuRadioGroup value={selectedValue} onValueChange={changeValue}>
             {options.map((option) => (
               <DropdownMenuRadioItem key={option.value} value={option.value}>

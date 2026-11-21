@@ -19,8 +19,8 @@ type AdminData = {
   specialitiesError: string;
   specialitiesCountWarning: string;
   refreshSpecialities: () => Promise<void>;
-  couponsByConference: Record<number, Coupon[]>;
-  setCouponsByConference: Dispatch<SetStateAction<Record<number, Coupon[]>>>;
+  couponsByConference: Record<string, Coupon[]>;
+  setCouponsByConference: Dispatch<SetStateAction<Record<string, Coupon[]>>>;
 };
 
 const AdminDataContext = createContext<AdminData | null>(null);
@@ -33,7 +33,7 @@ export function AdminDataProvider({ children }: { children: ReactNode }) {
   const [specialitiesLoading, setSpecialitiesLoading] = useState(true);
   const [specialitiesError, setSpecialitiesError] = useState("");
   const [specialitiesCountWarning, setSpecialitiesCountWarning] = useState("");
-  const [couponsByConference, setCouponsByConference] = useState<Record<number, Coupon[]>>({
+  const [couponsByConference, setCouponsByConference] = useState<Record<string, Coupon[]>>({
     1: [
       { id: 101, code: "AX72BZ", userName: "Mintu Nath", status: "Redeemed", date: "Oct 02, 11:42 AM" },
       { id: 102, code: "URO26VIP", userName: "Dr. Raj Malhotra", status: "Active", date: "Oct 03, 2026" },

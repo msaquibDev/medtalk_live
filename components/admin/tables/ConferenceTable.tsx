@@ -13,7 +13,7 @@ export function ConferenceTable({
 }: {
   rows: Conference[];
   onEdit?: (conference: Conference) => void;
-  onDelete?: (id: number) => void;
+  onDelete?: (id: string | number) => void;
   compact?: boolean;
 }) {
   return (
@@ -44,7 +44,7 @@ export function ConferenceTable({
                   />
                   <span>
                     <strong>{row.name}</strong>
-                    <small>{row.attendees.toLocaleString()} registered</small>
+                    {row.attendees > 0 && <small>{row.attendees.toLocaleString()} registered</small>}
                   </span>
                 </div>
               </td>
