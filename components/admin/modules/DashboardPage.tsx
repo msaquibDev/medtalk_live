@@ -14,7 +14,7 @@ import { PageHeading, StatCard } from "@/components/admin/PageHeading";
 import { ConferenceTable } from "@/components/admin/tables/ConferenceTable";
 
 export function DashboardPage() {
-  const { conferences, faculty } = useAdminData();
+  const { conferences, faculty, specialities } = useAdminData();
   const currentDate = new Intl.DateTimeFormat("en-US", {
     weekday: "long",
     month: "long",
@@ -156,7 +156,7 @@ export function DashboardPage() {
             View all conferences <ArrowRight size={15} />
           </Link>
         </div>
-        <ConferenceTable rows={conferences.slice(0, 3)} compact />
+        <ConferenceTable rows={conferences.slice(0, 3)} specialities={specialities} compact />
       </section>
     </>
   );

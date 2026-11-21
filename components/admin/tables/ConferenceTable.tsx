@@ -2,20 +2,27 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Conference } from "@/components/admin/model";
+import { Conference, Speciality } from "@/components/admin/model";
 import { RowActions } from "@/components/admin/RowActions";
 
 export function ConferenceTable({
   rows,
   onEdit,
   onDelete,
+  specialities = [],
   compact = false,
 }: {
   rows: Conference[];
   onEdit?: (conference: Conference) => void;
   onDelete?: (id: string | number) => void;
+  specialities?: Speciality[];
   compact?: boolean;
 }) {
+  const specialityName = (conference: Conference) =>
+    conference.speciality ||
+    specialities.find((item) => item.id === conference.specialityId)?.name ||
+    "—";
+
   return (
     <div className="table-scroll">
       <table>
@@ -23,6 +30,7 @@ export function ConferenceTable({
           <tr>
             <th>CONFERENCE NAME</th>
             <th>DATE &amp; TIME</th>
+            <th>SPECIALITY</th>
             <th>VENUE</th>
             <th>AMOUNT</th>
             <th>STATUS</th>
@@ -49,6 +57,7 @@ export function ConferenceTable({
                 </div>
               </td>
               <td>{row.start}</td>
+              <td>{specialityName(row)}</td>
               <td>{row.venue}</td>
               <td>{row.amount}</td>
               <td>

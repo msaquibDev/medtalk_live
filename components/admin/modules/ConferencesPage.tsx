@@ -290,6 +290,7 @@ export function ConferencesPage() {
           <>
             <ConferenceTable
               rows={conferences}
+              specialities={specialities}
               onEdit={(item) => {
                 setEditing(item);
                 setFormError("");

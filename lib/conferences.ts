@@ -20,6 +20,8 @@ export function normalizeConference(value: unknown): Conference | null {
   const specialityId = typeof speciality === "string" ? speciality
     : speciality && typeof speciality === "object" && typeof (speciality as Record<string, unknown>)._id === "string"
       ? (speciality as Record<string, string>)._id : undefined;
+  const specialityName = speciality && typeof speciality === "object" && typeof (speciality as Record<string, unknown>).specialityName === "string"
+    ? (speciality as Record<string, string>).specialityName : undefined;
   const conferenceType = item.conferenceType;
   if (conferenceType !== "Paid" && conferenceType !== "Free" && conferenceType !== "Restricted") return null;
   const status = item.status === "Inactive" ? "Inactive" : item.status === "Active" ? "Active"
@@ -36,6 +38,7 @@ export function normalizeConference(value: unknown): Conference | null {
     type: conferenceType,
     status,
     attendees: 0,
+    speciality: specialityName,
     specialityId,
     ...(typeof item.startDateTime === "string" ? { startDateTime: item.startDateTime } : {}),
     ...(typeof item.endDateTime === "string" ? { endDateTime: item.endDateTime } : {}),

@@ -109,28 +109,26 @@ export function ConferenceForm({
             }))}
           />
         </Field>
-        <div className="form-row">
-          <Field label="Start date and time" required>
-            <ConferenceDateTimeField
-              dateName="startDate"
-              timeName="startTime"
-              datePlaceholder="Select start date"
-              initialValue={initial?.startDateTime}
-              defaultTime="09:00"
-              timeLabel="Start time"
-            />
-          </Field>
-          <Field label="End date and time" required>
-            <ConferenceDateTimeField
-              dateName="endDate"
-              timeName="endTime"
-              datePlaceholder="Select end date"
-              initialValue={initial?.endDateTime}
-              defaultTime="17:00"
-              timeLabel="End time"
-            />
-          </Field>
-        </div>
+        <Field label="Start date and time" required>
+          <ConferenceDateTimeField
+            dateName="startDate"
+            timeName="startTime"
+            datePlaceholder="Select start date"
+            initialValue={initial?.startDateTime}
+            defaultTime="09:00"
+            timeLabel="Start time"
+          />
+        </Field>
+        <Field label="End date and time" required>
+          <ConferenceDateTimeField
+            dateName="endDate"
+            timeName="endTime"
+            datePlaceholder="Select end date"
+            initialValue={initial?.endDateTime}
+            defaultTime="17:00"
+            timeLabel="End time"
+          />
+        </Field>
         <Field label="Venue" required>
           <input name="venue" defaultValue={initial?.venue} required />
         </Field>

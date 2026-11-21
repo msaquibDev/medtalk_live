@@ -10,6 +10,7 @@ export type Conference = {
   type: "Paid" | "Free" | "Restricted";
   status: "Upcoming" | "Live" | "Past" | "Active" | "Inactive" | "Recorded";
   attendees: number;
+  speciality?: string;
   specialityId?: string;
   image?: string;
   brochureUpload?: string;
