@@ -1,31 +1,59 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { startTransition, useCallback, useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
+import { Check } from "lucide-react";
 import { useAdminData } from "@/components/admin/AdminDataProvider";
 import type { Conference } from "@/components/admin/model";
 import { getConferenceMessage, normalizeConference } from "@/lib/conferences";
 import { CouponManager } from "@/components/admin/CouponManager";
 import { HallForm, type Hall } from "@/components/admin/forms/HallForm";
+import { HallDetailsDialog } from "@/components/admin/forms/HallDetailsDialog";
 import { RowActions } from "@/components/admin/RowActions";
+import { SearchField } from "@/components/admin/PageHeading";
+import { SelectField } from "@/components/admin/SelectField";
 import { TableToolbar } from "@/components/admin/TableToolbar";
+import { TablePagination } from "@/components/admin/TablePagination";
 import { downloadCsv } from "@/lib/csv";
 
 const tabs = ["Halls & video link", "Live Q&A", "Registered users", "Coupons"];
-const demoHalls: Hall[] = [
-  {
-    id: 1,
-    name: "Main Auditorium",
-    link: "https://meet.meditalk.in/main",
-    status: "Active",
-  },
-  {
-    id: 2,
-    name: "Workshop Room A",
-    link: "https://meet.meditalk.in/workshop-a",
-    status: "Inactive",
-  },
-];
+type HallView = "all" | "active" | "active-all";
+type HallPagination = {
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+  hasNextPage: boolean;
+  hasPrevPage: boolean;
+};
+const emptyHallPagination: HallPagination = {
+  total: 0,
+  page: 1,
+  limit: 20,
+  totalPages: 1,
+  hasNextPage: false,
+  hasPrevPage: false,
+};
+
+function normalizeHall(value: unknown): Hall | null {
+  if (!value || typeof value !== "object") return null;
+  const item = value as Record<string, unknown>;
+  if (
+    typeof item._id !== "string" ||
+    typeof item.hallName !== "string" ||
+    typeof item.streamLink !== "string" ||
+    (item.status !== "Active" && item.status !== "Inactive")
+  ) return null;
+  return { id: item._id, name: item.hallName, link: item.streamLink, status: item.status };
+}
+
+async function readHallPayload(response: Response) {
+  const payload = await response.json().catch(() => null) as { message?: unknown } | null;
+  if (!response.ok) {
+    throw new Error(typeof payload?.message === "string" ? payload.message : "The hall request could not be completed.");
+  }
+  return payload;
+}
 
 export function ConferenceManagePage() {
   const { id } = useParams<{ id: string }>();
@@ -71,11 +99,23 @@ export function ConferenceManagePage() {
     };
   }, [id]);
   const [tab, setTab] = useState(tabs[0]);
-  const [hallRows, setHallRows] = useState(demoHalls);
+  const [hallRows, setHallRows] = useState<Hall[]>([]);
+  const [hallPagination, setHallPagination] = useState(emptyHallPagination);
+  const [hallPage, setHallPage] = useState(1);
+  const [hallView, setHallView] = useState<HallView>("all");
+  const [hallLoading, setHallLoading] = useState(true);
+  const [hallError, setHallError] = useState("");
+  const [hallNotice, setHallNotice] = useState("");
+  const [hallSaving, setHallSaving] = useState(false);
+  const [hallFormError, setHallFormError] = useState("");
   const [hallFormOpen, setHallFormOpen] = useState(false);
   const [editingHall, setEditingHall] = useState<Hall | undefined>();
   const [hallSearch, setHallSearch] = useState("");
   const [hallFilter, setHallFilter] = useState("All statuses");
+  const [hallDetails, setHallDetails] = useState<Hall | undefined>();
+  const [hallDetailsOpen, setHallDetailsOpen] = useState(false);
+  const [hallDetailsLoading, setHallDetailsLoading] = useState(false);
+  const [hallDetailsError, setHallDetailsError] = useState("");
   const [userSearch, setUserSearch] = useState("");
   const [userFilter, setUserFilter] = useState("All access");
   const [questions, setQuestions] = useState([
@@ -86,17 +126,7 @@ export function ConferenceManagePage() {
   const coupons = conference
     ? couponsByConference[String(conference.id)] || []
     : [];
-  const hallList = useMemo(
-    () =>
-      hallRows.filter(
-        (hall) =>
-          `${hall.name} ${hall.link} ${hall.status}`
-            .toLowerCase()
-            .includes(hallSearch.toLowerCase()) &&
-          (hallFilter === "All statuses" || hall.status === hallFilter),
-      ),
-    [hallRows, hallSearch, hallFilter],
-  );
+  const hallList = hallRows;
   const registrationRows = useMemo(
     () =>
       users
@@ -118,16 +148,98 @@ export function ConferenceManagePage() {
     [users, conference, userSearch, userFilter],
   );
 
-  function saveHall(value: Omit<Hall, "id">) {
-    if (editingHall)
-      setHallRows((current) =>
-        current.map((hall) =>
-          hall.id === editingHall.id ? { ...hall, ...value } : hall,
-        ),
+  const refreshHalls = useCallback(async () => {
+    startTransition(() => {
+      setHallLoading(true);
+      setHallError("");
+    });
+    const path = hallView === "active-all" ? "/active/all" : hallView === "active" ? "/active" : "";
+    const params = new URLSearchParams({ sortBy: "createdAt", order: "desc" });
+    if (hallView !== "active-all") {
+      params.set("page", String(hallPage));
+      params.set("limit", String(emptyHallPagination.limit));
+    }
+    if (hallSearch.trim()) params.set("search", hallSearch.trim());
+    if (hallView === "all" && hallFilter !== "All statuses") params.set("status", hallFilter);
+    try {
+      const response = await fetch(`/api/admin/conferences/${encodeURIComponent(id)}/halls${path}?${params}`, { cache: "no-store" });
+      const payload = await readHallPayload(response) as { data?: unknown; pagination?: HallPagination } | null;
+      if (!payload || !Array.isArray(payload.data)) throw new Error("The hall list did not match the documented response schema.");
+      const rows = payload.data.map(normalizeHall);
+      if (rows.some((hall) => hall === null)) throw new Error("A hall did not match the documented response schema.");
+      if (hallView !== "active-all" && (!payload.pagination || typeof payload.pagination.total !== "number" || typeof payload.pagination.limit !== "number")) {
+        throw new Error("The hall pagination response did not match the documented schema.");
+      }
+      setHallRows(rows as Hall[]);
+      setHallPagination(payload.pagination || { ...emptyHallPagination, total: rows.length, limit: Math.max(rows.length, 1) });
+    } catch (error) {
+      setHallRows([]);
+      setHallError(error instanceof Error ? error.message : "Could not load halls.");
+    } finally {
+      setHallLoading(false);
+    }
+  }, [id, hallPage, hallSearch, hallFilter, hallView]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => { void refreshHalls(); }, 0);
+    return () => window.clearTimeout(timer);
+  }, [refreshHalls]);
+  useEffect(() => {
+    if (!hallNotice) return;
+    const timer = window.setTimeout(() => setHallNotice(""), 3000);
+    return () => window.clearTimeout(timer);
+  }, [hallNotice]);
+
+  async function saveHall(value: Omit<Hall, "id">) {
+    setHallSaving(true);
+    setHallFormError("");
+    try {
+      const body = { hallName: value.name, streamLink: value.link, status: value.status };
+      const response = await fetch(
+        `/api/admin/conferences/${encodeURIComponent(id)}/halls${editingHall ? `/${encodeURIComponent(editingHall.id)}` : ""}`,
+        { method: editingHall ? "PUT" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) },
       );
-    else setHallRows((current) => [{ ...value, id: Date.now() }, ...current]);
-    setHallFormOpen(false);
-    setEditingHall(undefined);
+      await readHallPayload(response);
+      setHallFormOpen(false);
+      setEditingHall(undefined);
+      setHallNotice(editingHall ? "Hall updated successfully." : "Hall created successfully.");
+      await refreshHalls();
+    } catch (error) {
+      setHallFormError(error instanceof Error ? error.message : "Could not save the hall.");
+    } finally {
+      setHallSaving(false);
+    }
+  }
+
+  async function deleteHall(hallId: string) {
+    setHallError("");
+    try {
+      const response = await fetch(`/api/admin/conferences/${encodeURIComponent(id)}/halls/${encodeURIComponent(hallId)}`, { method: "DELETE" });
+      await readHallPayload(response);
+      setHallNotice("Hall deleted successfully.");
+      if (hallRows.length === 1 && hallPage > 1 && hallView !== "active-all") setHallPage((current) => current - 1);
+      else await refreshHalls();
+    } catch (error) {
+      setHallError(error instanceof Error ? error.message : "Could not delete the hall.");
+    }
+  }
+
+  async function openHallDetails(hallId: string) {
+    setHallDetailsOpen(true);
+    setHallDetails(undefined);
+    setHallDetailsLoading(true);
+    setHallDetailsError("");
+    try {
+      const response = await fetch(`/api/admin/conferences/${encodeURIComponent(id)}/halls/${encodeURIComponent(hallId)}`, { cache: "no-store" });
+      const payload = await readHallPayload(response) as { data?: unknown } | null;
+      const hall = normalizeHall(payload?.data);
+      if (!hall) throw new Error("The hall details did not match the documented response schema.");
+      setHallDetails(hall);
+    } catch (error) {
+      setHallDetailsError(error instanceof Error ? error.message : "Could not load hall details.");
+    } finally {
+      setHallDetailsLoading(false);
+    }
   }
   function exportUsers() {
     downloadCsv(
@@ -226,6 +338,7 @@ export function ConferenceManagePage() {
               type="button"
               onClick={() => {
                 setEditingHall(undefined);
+                setHallFormError("");
                 setHallFormOpen(true);
               }}
             >
@@ -235,16 +348,38 @@ export function ConferenceManagePage() {
         </div>
         {tab === "Halls & video link" && (
           <>
-            <TableToolbar
-              search={hallSearch}
-              onSearch={setHallSearch}
-              placeholder="Search halls..."
-              filter={hallFilter}
-              onFilter={setHallFilter}
-              filterOptions={["All statuses", "Active", "Inactive"].map(
-                (value) => ({ label: value, value }),
-              )}
-            />
+            <div className="table-toolbar hall-toolbar">
+              <SearchField
+                value={hallSearch}
+                onChange={(value) => { setHallSearch(value); setHallPage(1); }}
+                placeholder="Search halls..."
+              />
+              <div className="table-toolbar-actions">
+                <SelectField
+                  name="hall-view"
+                  ariaLabel="Hall view"
+                  className="table-filter-select"
+                  value={hallView}
+                  onValueChange={(value) => { setHallView(value as HallView); setHallPage(1); }}
+                  options={[
+                    { value: "all", label: "All halls" },
+                    { value: "active", label: "Active halls" },
+                    { value: "active-all", label: "All active halls" },
+                  ]}
+                />
+                {hallView === "all" && (
+                  <SelectField
+                    name="hall-status"
+                    ariaLabel="Hall status filter"
+                    className="table-filter-select"
+                    value={hallFilter}
+                    onValueChange={(value) => { setHallFilter(value); setHallPage(1); }}
+                    options={["All statuses", "Active", "Inactive"].map((value) => ({ value, label: value }))}
+                  />
+                )}
+              </div>
+            </div>
+            {hallError && <p className="form-error hall-error" role="alert">{hallError}</p>}
             <div className="table-scroll">
               <table>
                 <thead>
@@ -282,25 +417,34 @@ export function ConferenceManagePage() {
                       <td className="action-cell">
                         <RowActions
                           label={hall.name}
+                          onView={() => void openHallDetails(hall.id)}
                           onEdit={() => {
                             setEditingHall(hall);
+                            setHallFormError("");
                             setHallFormOpen(true);
                           }}
-                          onDelete={() =>
-                            setHallRows((current) =>
-                              current.filter((item) => item.id !== hall.id),
-                            )
-                          }
+                          onDelete={() => void deleteHall(hall.id)}
+                          deleteDescription="This hall and its streaming link will be removed from this conference."
                         />
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
-              {hallList.length === 0 && (
+              {hallLoading && <div className="empty-state" role="status">Loading halls…</div>}
+              {!hallLoading && !hallError && hallList.length === 0 && (
                 <div className="empty-state">No halls match your search.</div>
               )}
             </div>
+            {!hallLoading && !hallError && hallView !== "active-all" && hallPagination.total > 0 && (
+              <TablePagination
+                totalItems={hallPagination.total}
+                page={hallPage}
+                pageSize={hallPagination.limit}
+                onPageChange={setHallPage}
+                itemLabel="halls"
+              />
+            )}
           </>
         )}
         {tab === "Live Q&A" && (
@@ -406,12 +550,23 @@ export function ConferenceManagePage() {
         <HallForm
           initial={editingHall}
           onSave={saveHall}
+          saving={hallSaving}
+          error={hallFormError}
           onCancel={() => {
             setHallFormOpen(false);
             setEditingHall(undefined);
           }}
         />
       )}
+      {hallDetailsOpen && (
+        <HallDetailsDialog
+          hall={hallDetails}
+          loading={hallDetailsLoading}
+          error={hallDetailsError}
+          onClose={() => setHallDetailsOpen(false)}
+        />
+      )}
+      {hallNotice && <div className="toast" role="status"><Check size={15} /><span>{hallNotice}</span></div>}
     </>
   );
 }

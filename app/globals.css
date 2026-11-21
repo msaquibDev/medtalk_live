@@ -1861,6 +1861,33 @@ tbody td strong {
   align-items: center;
   gap: 9px;
 }
+.hall-toolbar .table-toolbar-actions {
+  flex-wrap: wrap;
+}
+.hall-error {
+  margin: 10px 16px 0;
+}
+.hall-detail-list {
+  display: grid;
+  gap: 16px;
+  margin: 4px 0 0;
+}
+.hall-detail-list > div {
+  display: grid;
+  gap: 5px;
+}
+.hall-detail-list dt {
+  color: #829188;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.hall-detail-list dd {
+  margin: 0;
+  color: #3b4942;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
 .table-filter-select {
   min-width: 148px;
 }
