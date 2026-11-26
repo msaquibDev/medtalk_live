@@ -40,6 +40,7 @@ export function normalizeConference(value: unknown): Conference | null {
     attendees: 0,
     speciality: specialityName,
     specialityId,
+    ...(typeof item.conferenceDetail === "string" ? { conferenceDetail: item.conferenceDetail } : {}),
     ...(typeof item.startDateTime === "string" ? { startDateTime: item.startDateTime } : {}),
     ...(typeof item.endDateTime === "string" ? { endDateTime: item.endDateTime } : {}),
     ...(typeof item.image === "string" ? { image: item.image } : {}),

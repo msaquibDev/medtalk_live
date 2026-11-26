@@ -1376,6 +1376,22 @@ tbody td strong {
 .field input::placeholder {
   color: #adb6b0;
 }
+.field .conference-detail-textarea {
+  width: 100%;
+  min-height: 112px;
+  resize: vertical;
+  border: 1px solid #e3e9e5;
+  border-radius: 6px;
+  background: #fff;
+  padding: 10px 11px;
+  color: #3b4942;
+  font: 400 13px Arial, Helvetica, sans-serif;
+  line-height: 1.5;
+}
+.field .conference-detail-textarea:focus-visible {
+  outline: 3px solid #a6d8cb;
+  outline-offset: 2px;
+}
 .phone-number-fields {
   display: grid;
   grid-template-columns: minmax(125px, 0.85fr) minmax(0, 1.4fr);

@@ -12,6 +12,7 @@ export type Conference = {
   attendees: number;
   speciality?: string;
   specialityId?: string;
+  conferenceDetail?: string;
   image?: string;
   brochureUpload?: string;
   startDateTime?: string;

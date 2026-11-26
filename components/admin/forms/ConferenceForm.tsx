@@ -132,6 +132,14 @@ export function ConferenceForm({
         <Field label="Venue" required>
           <input name="venue" defaultValue={initial?.venue} required />
         </Field>
+        <Field label="Conference details" required={!initial}>
+          <textarea
+            className="conference-detail-textarea"
+            name="conferenceDetail"
+            defaultValue={initial?.conferenceDetail || ""}
+            required={!initial}
+          />
+        </Field>
         <div className="form-row">
           <Field label="Conference type" required>
             <SelectField
