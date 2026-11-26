@@ -3346,6 +3346,12 @@ tbody td strong {
   display: grid;
   gap: 10px;
 }
+.field .conference-upload-help {
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.4;
+}
 .conference-banner-preview {
   display: block;
   width: 100%;

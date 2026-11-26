@@ -189,6 +189,10 @@ export function ConferenceForm({
             accept="image/jpeg,image/png,image/webp"
             required={!initial}
           />
+          <small className="conference-upload-help">
+            Recommended dimensions: 1536 x 1024 px (3:2). Accepted formats:
+            JPG, PNG, or WEBP, up to 5 MB. Upload field: image.
+          </small>
         </Field>
         <Field
           label={`Conference banner${initial ? " (optional replacement)" : ""}`}
@@ -204,6 +208,10 @@ export function ConferenceForm({
             accept="image/jpeg,image/png,image/webp"
             required={!initial}
           />
+          <small className="conference-upload-help">
+            Recommended dimensions: 1536 x 1024 px (3:2). Accepted formats:
+            JPG, PNG, or WEBP, up to 5 MB. Upload field: banner.
+          </small>
         </Field>
         <Field
           label={`Brochure PDF${initial ? " (optional replacement)" : ""}`}
