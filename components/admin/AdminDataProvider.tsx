@@ -4,7 +4,6 @@ import { createContext, startTransition, useCallback, useContext, useEffect, use
 import type { Dispatch, ReactNode, SetStateAction } from "react";
 import type { Conference, Faculty, RegisteredUser, Speciality } from "@/components/admin/model";
 import { initialConferences, initialFaculty, initialSpecialities, initialUsers } from "@/components/admin/model";
-import type { Coupon } from "@/components/admin/CouponManager";
 
 type AdminData = {
   conferences: Conference[];
@@ -19,8 +18,6 @@ type AdminData = {
   specialitiesError: string;
   specialitiesCountWarning: string;
   refreshSpecialities: () => Promise<void>;
-  couponsByConference: Record<string, Coupon[]>;
-  setCouponsByConference: Dispatch<SetStateAction<Record<string, Coupon[]>>>;
 };
 
 const AdminDataContext = createContext<AdminData | null>(null);
@@ -33,13 +30,6 @@ export function AdminDataProvider({ children }: { children: ReactNode }) {
   const [specialitiesLoading, setSpecialitiesLoading] = useState(true);
   const [specialitiesError, setSpecialitiesError] = useState("");
   const [specialitiesCountWarning, setSpecialitiesCountWarning] = useState("");
-  const [couponsByConference, setCouponsByConference] = useState<Record<string, Coupon[]>>({
-    1: [
-      { id: 101, code: "AX72BZ", userName: "Mintu Nath", status: "Redeemed", date: "Oct 02, 11:42 AM" },
-      { id: 102, code: "URO26VIP", userName: "Dr. Raj Malhotra", status: "Active", date: "Oct 03, 2026" },
-      { id: 103, code: "MEDI2026", userName: "Dr. S. Reddy", status: "Active", date: "Oct 04, 2026" },
-    ],
-  });
 
   const refreshSpecialities = useCallback(async () => {
     startTransition(() => {
@@ -85,7 +75,7 @@ export function AdminDataProvider({ children }: { children: ReactNode }) {
     void refreshSpecialities();
   }, [refreshSpecialities]);
 
-  const value = useMemo(() => ({ conferences, setConferences, faculty, setFaculty, users, setUsers, specialities, setSpecialities, specialitiesLoading, specialitiesError, specialitiesCountWarning, refreshSpecialities, couponsByConference, setCouponsByConference }), [conferences, faculty, users, specialities, specialitiesLoading, specialitiesError, specialitiesCountWarning, refreshSpecialities, couponsByConference]);
+  const value = useMemo(() => ({ conferences, setConferences, faculty, setFaculty, users, setUsers, specialities, setSpecialities, specialitiesLoading, specialitiesError, specialitiesCountWarning, refreshSpecialities }), [conferences, faculty, users, specialities, specialitiesLoading, specialitiesError, specialitiesCountWarning, refreshSpecialities]);
   return <AdminDataContext.Provider value={value}>{children}</AdminDataContext.Provider>;
 }
 

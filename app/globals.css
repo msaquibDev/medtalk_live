@@ -2699,6 +2699,131 @@ tbody td strong {
   font-size: 12px;
   padding: 7px 11px;
 }
+.coupon-import-panel {
+  display: grid;
+  gap: 14px;
+  padding: 16px 17px;
+  border-bottom: 1px solid var(--line-soft);
+  background: var(--surface-muted);
+}
+.coupon-import-copy,
+.coupon-import-controls {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.coupon-import-icon {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  flex: none;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--primary-soft);
+  color: var(--green-dark);
+}
+.coupon-import-copy strong {
+  color: var(--text-primary);
+  font-size: 13px;
+}
+.coupon-import-copy p {
+  margin: 3px 0 0;
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+.coupon-import-controls {
+  flex-wrap: wrap;
+}
+.coupon-file-input {
+  display: none;
+}
+.coupon-import-controls > button {
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 12px;
+}
+.coupon-file-name {
+  min-width: 130px;
+  flex: 1;
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.coupon-import-error {
+  margin: 0;
+}
+.coupon-list-error {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.coupon-list-error .secondary {
+  min-height: 32px;
+  padding: 0 11px;
+}
+.coupon-detail-list {
+  display: grid;
+  gap: 0;
+  margin: 0;
+}
+.coupon-detail-list > div {
+  display: grid;
+  grid-template-columns: minmax(105px, 0.8fr) minmax(0, 1.5fr);
+  gap: 12px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+.coupon-detail-list dt {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.coupon-detail-list dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 550;
+}
+.coupon-detail-list code {
+  color: var(--green-dark);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.coupon-details > .empty-state {
+  padding: 24px 0;
+}
+.spin {
+  animation: coupon-spin 900ms linear infinite;
+}
+@keyframes coupon-spin {
+  to { transform: rotate(360deg); }
+}
+@media (max-width: 640px) {
+  .coupon-toolbar {
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .coupon-import-controls {
+    align-items: stretch;
+  }
+  .coupon-file-name {
+    flex-basis: 100%;
+    order: 1;
+  }
+  .coupon-import-controls > button:last-child {
+    margin-left: auto;
+  }
+  .coupon-detail-list > div {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+}
 :root {
   --background: var(--page-background);
   --foreground: var(--text-primary);

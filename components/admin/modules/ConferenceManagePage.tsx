@@ -58,7 +58,7 @@ async function readHallPayload(response: Response) {
 export function ConferenceManagePage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
-  const { users, couponsByConference, setCouponsByConference } = useAdminData();
+  const { users } = useAdminData();
   const [conference, setConference] = useState<Conference | null>(null);
   const [loadingConference, setLoadingConference] = useState(true);
   const [conferenceError, setConferenceError] = useState("");
@@ -123,9 +123,6 @@ export function ConferenceManagePage() {
     ["What is the role of robotic surgery?", "Dr. Vikram Rao", "18 min ago"],
     ["Can you share the latest guidelines?", "Dr. Kavita Shah", "42 min ago"],
   ]);
-  const coupons = conference
-    ? couponsByConference[String(conference.id)] || []
-    : [];
   const hallList = hallRows;
   const registrationRows = useMemo(
     () =>
@@ -256,18 +253,6 @@ export function ConferenceManagePage() {
       ],
     );
   }
-  function exportCoupons() {
-    downloadCsv("meditalk-coupons.csv", [
-      ["Coupon code", "Assigned to", "Status", "Date"],
-      ...coupons.map((coupon) => [
-        coupon.code,
-        coupon.userName,
-        coupon.status,
-        coupon.date || "",
-      ]),
-    ]);
-  }
-
   if (loadingConference)
     return (
       <div className="empty-route" role="status">
@@ -526,24 +511,7 @@ export function ConferenceManagePage() {
           </>
         )}
         {tab === "Coupons" && (
-          <CouponManager
-            coupons={coupons}
-            onCreate={(batch) =>
-              setCouponsByConference((current) => ({
-                ...current,
-                [conference.id]: [...batch, ...(current[conference.id] || [])],
-              }))
-            }
-            onUpdate={(couponId, changes) =>
-              setCouponsByConference((current) => ({
-                ...current,
-                [conference.id]: (current[conference.id] || []).map((coupon) =>
-                  coupon.id === couponId ? { ...coupon, ...changes } : coupon,
-                ),
-              }))
-            }
-            onExport={exportCoupons}
-          />
+          <CouponManager conferenceId={String(conference.id)} conferenceName={conference.name} />
         )}
       </section>
       {hallFormOpen && (
