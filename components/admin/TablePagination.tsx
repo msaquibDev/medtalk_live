@@ -1,5 +1,15 @@
 "use client";
 
+import {
+  Pagination,
+  PaginationContent,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination";
+
 export function TablePagination({
   totalItems,
   page,
@@ -17,44 +27,58 @@ export function TablePagination({
   const currentPage = Math.min(page, pageCount);
   const start = totalItems === 0 ? 0 : (currentPage - 1) * pageSize + 1;
   const end = Math.min(currentPage * pageSize, totalItems);
+  const pages: (number | "ellipsis")[] = pageCount <= 7
+    ? Array.from({ length: pageCount }, (_, index) => index + 1)
+    : currentPage <= 4
+      ? [1, 2, 3, 4, 5, "ellipsis", pageCount]
+      : currentPage >= pageCount - 3
+        ? [1, "ellipsis", pageCount - 4, pageCount - 3, pageCount - 2, pageCount - 1, pageCount]
+        : [1, "ellipsis", currentPage - 1, currentPage, currentPage + 1, "ellipsis", pageCount];
 
   return (
     <div className="table-footer">
       <span>
         Showing {start}-{end} of {totalItems} {itemLabel}
       </span>
-      <nav className="pagination" aria-label="Table pagination">
-        <button
-          type="button"
-          onClick={() => onPageChange(currentPage - 1)}
-          disabled={currentPage === 1}
-          aria-label="Previous page"
-        >
-          Previous
-        </button>
-        {Array.from({ length: pageCount }, (_, index) => index + 1).map(
-          (pageNumber) => (
-            <button
+      <Pagination className="pagination" aria-label="Table pagination">
+        <PaginationContent>
+          <PaginationItem>
+            <PaginationPrevious
               type="button"
+              onClick={() => onPageChange(currentPage - 1)}
+              disabled={currentPage === 1}
+            />
+          </PaginationItem>
+          {pages.map((pageNumber, index) => pageNumber === "ellipsis" ? (
+            <PaginationItem className="pagination-item-ellipsis" key={`ellipsis-${index}`}>
+              <PaginationEllipsis />
+            </PaginationItem>
+          ) : (
+            <PaginationItem
+              className={[
+                pageNumber !== 1 && pageNumber !== pageCount ? "pagination-item-near" : "",
+                pageNumber === currentPage ? "pagination-page-current" : "",
+              ].filter(Boolean).join(" ") || undefined}
               key={pageNumber}
-              className={pageNumber === currentPage ? "current" : undefined}
-              onClick={() => onPageChange(pageNumber)}
-              aria-current={pageNumber === currentPage ? "page" : undefined}
-              aria-label={`Page ${pageNumber}`}
             >
-              {pageNumber}
-            </button>
-          ),
-        )}
-        <button
-          type="button"
-          onClick={() => onPageChange(currentPage + 1)}
-          disabled={currentPage === pageCount}
-          aria-label="Next page"
-        >
-          Next
-        </button>
-      </nav>
+              <PaginationLink
+                isActive={pageNumber === currentPage}
+                aria-label={`Go to page ${pageNumber}`}
+                onClick={() => onPageChange(pageNumber)}
+              >
+                {pageNumber}
+              </PaginationLink>
+            </PaginationItem>
+          ))}
+          <PaginationItem>
+            <PaginationNext
+              type="button"
+              onClick={() => onPageChange(currentPage + 1)}
+              disabled={currentPage === pageCount}
+            />
+          </PaginationItem>
+        </PaginationContent>
+      </Pagination>
     </div>
   );
 }

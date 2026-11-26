@@ -26,7 +26,7 @@ type RegisteredUsersContextValue = {
   refreshUsers: () => Promise<void>;
 };
 
-const defaultPagination: RegisteredUsersPagination = { page: 1, limit: 5, total: 0, totalPages: 1 };
+const defaultPagination: RegisteredUsersPagination = { page: 1, limit: 10, total: 0, totalPages: 1 };
 const RegisteredUsersContext = createContext<RegisteredUsersContextValue | null>(null);
 
 export function RegisteredUsersProvider({ children }: { children: ReactNode }) {

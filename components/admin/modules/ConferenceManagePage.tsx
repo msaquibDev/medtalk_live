@@ -29,7 +29,7 @@ type HallPagination = {
 const emptyHallPagination: HallPagination = {
   total: 0,
   page: 1,
-  limit: 20,
+  limit: 10,
   totalPages: 1,
   hasNextPage: false,
   hasPrevPage: false,

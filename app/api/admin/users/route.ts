@@ -16,7 +16,7 @@ export async function GET(request: Request) {
 
   const incomingUrl = new URL(request.url);
   const page = Number(incomingUrl.searchParams.get("page") || 1);
-  const limit = Number(incomingUrl.searchParams.get("limit") || 5);
+  const limit = Number(incomingUrl.searchParams.get("limit") || 10);
   const search = incomingUrl.searchParams.get("search")?.trim() || "";
   if (!Number.isInteger(page) || page < 1 || !Number.isInteger(limit) || limit < 1 || limit > 100) {
     return errorResponse("Page must be 1 or greater and limit must be between 1 and 100.", 400);
