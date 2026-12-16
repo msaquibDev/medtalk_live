@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Eye, EyeOff } from "lucide-react";
 import Image from "next/image";
 import { defaultAdminProfile } from "@/components/admin/AdminProfileContext";
 
@@ -24,6 +24,7 @@ export function AdminAuthForm({ mode, token }: { mode: AuthMode; token?: string 
   const [email, setEmail] = useState("");
   const [currentPassword, setCurrentPassword] = useState("");
   const [password, setPassword] = useState("");
+  const [passwordVisible, setPasswordVisible] = useState(false);
   const [confirmPassword, setConfirmPassword] = useState("");
   const hasToken = Boolean(token && token.trim());
 
@@ -132,7 +133,20 @@ export function AdminAuthForm({ mode, token }: { mode: AuthMode; token?: string 
           {(mode === "login" || mode === "reset" || mode === "change") && (
             <label>
               {mode === "login" ? "Password" : "New password"}
-              <input style={fieldStyle} required type="password" minLength={mode === "login" ? undefined : 8} maxLength={mode === "login" ? undefined : 128} autoComplete={mode === "login" ? "current-password" : "new-password"} value={password} onChange={(event) => setPassword(event.target.value)} placeholder={mode === "login" ? "Enter your password" : "At least 8 characters"} />
+              <span className="login-password-input-wrap">
+                <input style={fieldStyle} required type={mode === "login" && passwordVisible ? "text" : "password"} minLength={mode === "login" ? undefined : 8} maxLength={mode === "login" ? undefined : 128} autoComplete={mode === "login" ? "current-password" : "new-password"} value={password} onChange={(event) => setPassword(event.target.value)} placeholder={mode === "login" ? "Enter your password" : "At least 8 characters"} />
+                {mode === "login" && (
+                  <button
+                    className="login-password-toggle"
+                    type="button"
+                    aria-label={passwordVisible ? "Hide password" : "Show password"}
+                    aria-pressed={passwordVisible}
+                    onClick={() => setPasswordVisible((visible) => !visible)}
+                  >
+                    {passwordVisible ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+                  </button>
+                )}
+              </span>
             </label>
           )}
           {(mode === "reset" || mode === "change") && (

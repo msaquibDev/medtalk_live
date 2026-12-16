@@ -89,6 +89,13 @@ textarea:focus-visible {
   outline: 3px solid var(--focus-ring);
   outline-offset: 2px;
 }
+input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="range"]):focus,
+select:focus,
+textarea:focus {
+  outline: none !important;
+  border-color: var(--green) !important;
+  box-shadow: none !important;
+}
 button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
@@ -1645,6 +1652,31 @@ tbody td strong {
 }
 .login-form input::placeholder {
   color: #adb7b0;
+}
+.login-password-input-wrap {
+  position: relative;
+  display: block;
+}
+.login-password-input-wrap input {
+  padding-right: 44px;
+}
+.login-password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 9px;
+  display: grid;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  place-items: center;
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-secondary);
+}
+.login-password-toggle:hover {
+  color: var(--green);
 }
 .login-foot {
   margin-top: auto;
