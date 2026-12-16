@@ -14,7 +14,7 @@ export function normalizeConference(value: unknown): Conference | null {
   const item = value as Record<string, unknown>;
   if (typeof item._id !== "string" || typeof item.conferenceName !== "string") return null;
   const dateLabel = (date: unknown) => typeof date === "string" && !Number.isNaN(Date.parse(date))
-    ? new Date(date).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })
+    ? new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date(date)) + ", " + new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(date))
     : "—";
   const speciality = item.specialityId;
   const specialityId = typeof speciality === "string" ? speciality
@@ -27,6 +27,8 @@ export function normalizeConference(value: unknown): Conference | null {
   const status = item.status === "Inactive" ? "Inactive" : item.status === "Active" ? "Active"
     : item.dynamicStatus === "Upcoming" || item.dynamicStatus === "Live" || item.dynamicStatus === "Past"
       ? item.dynamicStatus : "Active";
+  const dynamicStatus = item.dynamicStatus === "Upcoming" || item.dynamicStatus === "Live" || item.dynamicStatus === "Past"
+    ? item.dynamicStatus : undefined;
   const amount = typeof item.amount === "number" ? `INR ${item.amount.toLocaleString("en-IN")}` : "Free";
   return {
     id: item._id,
@@ -37,6 +39,7 @@ export function normalizeConference(value: unknown): Conference | null {
     amount,
     type: conferenceType,
     status,
+    dynamicStatus,
     attendees: 0,
     speciality: specialityName,
     specialityId,

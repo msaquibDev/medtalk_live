@@ -22,6 +22,12 @@ export function ConferenceTable({
     conference.speciality ||
     specialities.find((item) => item.id === conference.specialityId)?.name ||
     "—";
+  const dynamicStatus = (conference: Conference) => {
+    if (conference.dynamicStatus) return conference.dynamicStatus;
+    return conference.status === "Upcoming" || conference.status === "Live" || conference.status === "Past"
+      ? conference.status
+      : "—";
+  };
 
   return (
     <div className="table-scroll">
@@ -34,6 +40,8 @@ export function ConferenceTable({
             <th>SPECIALITY</th>
             <th>VENUE</th>
             <th>AMOUNT</th>
+            <th>CONFERENCE TYPE</th>
+            <th>DYNAMIC STATUS</th>
             <th>STATUS</th>
             <th>ACTION</th>
           </tr>
@@ -64,10 +72,17 @@ export function ConferenceTable({
               <td>{specialityName(row)}</td>
               <td>{row.venue}</td>
               <td>{row.amount}</td>
+              <td>{row.type}</td>
               <td>
                 <span
-                  className={`status-pill ${row.status.toLowerCase()}-pill`}
+                  className={`status-pill ${dynamicStatus(row).toLowerCase()}-pill`}
                 >
+                  <i />
+                  {dynamicStatus(row)}
+                </span>
+              </td>
+              <td>
+                <span className={'status-pill ' + row.status.toLowerCase() + '-pill'}>
                   <i />
                   {row.status}
                 </span>

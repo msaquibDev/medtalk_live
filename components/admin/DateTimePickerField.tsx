@@ -17,7 +17,7 @@ type DateTimePickerFieldProps = {
 
 function formatTime(value: string) {
   const [hours, minutes] = value.split(":").map(Number);
-  return format(new Date(2000, 0, 1, hours || 0, minutes || 0), "hh:mm a");
+  return format(new Date(2000, 0, 1, hours || 0, minutes || 0), "HH:mm");
 }
 
 /** Shared shadcn calendar and time dropdown, with named fields for FormData. */

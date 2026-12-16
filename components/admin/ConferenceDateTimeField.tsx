@@ -28,7 +28,7 @@ function initialTime(value: string | undefined, defaultTime: string) {
 
 function displayTime(value: string) {
   const [hours, minutes] = value.split(":").map(Number);
-  return format(new Date(2000, 0, 1, hours, minutes), "hh:mm a");
+  return format(new Date(2000, 0, 1, hours, minutes), "HH:mm");
 }
 
 export function ConferenceDateTimeField({

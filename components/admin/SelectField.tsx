@@ -1,14 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 
 type SelectOption = { label: string; value: string };
 type SelectFieldProps = {
@@ -19,13 +17,14 @@ type SelectFieldProps = {
   value?: string;
   onValueChange?: (value: string) => void;
   required?: boolean;
+  disabled?: boolean;
   className?: string;
   contentClassName?: string;
   ariaLabel?: string;
 };
 
-/** Shared select styled for the admin UI without opening a scroll-locking portal. */
-export function SelectField({ name, options, placeholder = "Select an option", defaultValue, value, onValueChange, required, className, contentClassName, ariaLabel }: SelectFieldProps) {
+/** Popover-based select matching the User Side dropdown pattern. */
+export function SelectField({ name, options, placeholder = "Select an option", defaultValue, value, onValueChange, required, disabled = false, className, contentClassName, ariaLabel }: SelectFieldProps) {
   const [internalValue, setInternalValue] = useState(defaultValue ?? "");
   const [open, setOpen] = useState(false);
   const selectedValue = value ?? internalValue;
@@ -39,22 +38,30 @@ export function SelectField({ name, options, placeholder = "Select an option", d
 
   return (
     <>
-      <input
-        type="text"
+      <select
         className="select-field-validation-proxy"
         name={name}
         value={selectedValue}
         required={required}
+        disabled={disabled}
         tabIndex={-1}
         aria-hidden="true"
         onChange={() => undefined}
-      />
-      <DropdownMenu open={open} onOpenChange={setOpen} modal={false}>
-        <DropdownMenuTrigger asChild>
+      >
+        <option value="" />
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+      <Popover open={open} onOpenChange={setOpen} modal={false}>
+        <PopoverTrigger asChild>
           <button
             type="button"
             className={`form-select-trigger ${className || ""}`}
-            aria-haspopup="menu"
+            disabled={disabled}
+            aria-haspopup="listbox"
             aria-expanded={open}
             aria-label={ariaLabel}
           >
@@ -63,17 +70,29 @@ export function SelectField({ name, options, placeholder = "Select an option", d
             </span>
             <ChevronDown className="select-field-chevron" size={17} aria-hidden="true" />
           </button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className={`select-field-menu ${contentClassName || ""}`}>
-          <DropdownMenuRadioGroup value={selectedValue} onValueChange={changeValue}>
+        </PopoverTrigger>
+        <PopoverContent
+          align="start"
+          sideOffset={4}
+          className={`select-field-menu ${contentClassName || ""}`}
+        >
+          <div role="listbox" aria-label={ariaLabel || name}>
             {options.map((option) => (
-              <DropdownMenuRadioItem key={option.value} value={option.value}>
+              <button
+                key={option.value}
+                type="button"
+                role="option"
+                aria-selected={selectedValue === option.value}
+                className="select-field-option"
+                onClick={() => changeValue(option.value)}
+              >
                 {option.label}
-              </DropdownMenuRadioItem>
+                {selectedValue === option.value && <Check size={16} aria-hidden="true" />}
+              </button>
             ))}
-          </DropdownMenuRadioGroup>
-        </DropdownMenuContent>
-      </DropdownMenu>
+          </div>
+        </PopoverContent>
+      </Popover>
     </>
   );
 }

@@ -1048,7 +1048,10 @@ tbody td strong {
   background: var(--surface);
   color: var(--text-secondary);
   font-size: 13px;
-  transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease;
+  transition:
+    color 140ms ease,
+    background-color 140ms ease,
+    border-color 140ms ease;
 }
 .pagination .pagination-link:hover:not([data-active]),
 .pagination .pagination-control:hover:not(:disabled) {
@@ -1424,6 +1427,39 @@ tbody td strong {
 .field input::placeholder {
   color: #adb6b0;
 }
+.field input:disabled {
+  background: #eef1ef;
+  border-color: #d8dfda;
+  color: #8b9690;
+  cursor: not-allowed;
+}
+.field input[type="file"] {
+  height: 40px;
+  padding: 3px 10px 0;
+  cursor: pointer;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.field input[type="file"]::file-selector-button {
+  margin-right: 10px;
+  padding: 6px 10px;
+  border: 1px solid #c7ded1;
+  border-radius: 6px;
+  background: var(--primary-soft);
+  color: var(--green-dark);
+  font:
+    600 12px Arial,
+    Helvetica,
+    sans-serif;
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease;
+}
+.field input[type="file"]::file-selector-button:hover {
+  border-color: #8db99f;
+  background: #e3f1e8;
+}
 .field .conference-detail-textarea {
   width: 100%;
   min-height: 112px;
@@ -1433,12 +1469,15 @@ tbody td strong {
   background: var(--surface);
   padding: 10px 11px;
   color: var(--text-primary);
-  font: 400 13px Arial, Helvetica, sans-serif;
+  font:
+    400 13px Arial,
+    Helvetica,
+    sans-serif;
   line-height: 1.5;
 }
-.field .conference-detail-textarea:focus-visible {
-  outline: 3px solid var(--focus-ring);
-  outline-offset: 2px;
+.field .conference-detail-textarea:focus {
+  outline: none;
+  border-color: var(--green) !important;
 }
 .phone-number-fields {
   display: grid;
@@ -1474,6 +1513,10 @@ tbody td strong {
   color: #849189;
   position: relative;
 }
+.upload:focus-within,
+.banner-upload-controls:focus-within {
+  border-color: var(--green);
+}
 .upload > span {
   font-size: 16px;
   color: #38816c;
@@ -1493,6 +1536,9 @@ tbody td strong {
   inset: 0;
   opacity: 0;
   cursor: pointer;
+}
+.upload input:focus {
+  outline: none;
 }
 .drawer-actions {
   display: flex;
@@ -2462,27 +2508,51 @@ tbody td strong {
   align-items: center;
   justify-content: space-between;
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  flex: 1 1 auto;
   height: 38px !important;
-  padding: 0 36px 0 11px;
-  border: 1px solid var(--line) !important;
+  padding: 0 11px !important;
+  border: 1px solid #dce7e4 !important;
   border-radius: 8px !important;
   cursor: pointer;
   background: var(--surface) !important;
-  color: var(--text-primary);
-  font-size: 13px !important;
+  color: #27464d;
+  font-size: 14px !important;
   font-weight: 400 !important;
   text-align: left;
-  transition:
-    border-color 140ms ease,
-    box-shadow 140ms ease;
+  transition: border-color 140ms ease;
 }
-.form-select-trigger:hover {
-  border-color: #9bc8b9 !important;
+.form-select-trigger > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.form-select-trigger:focus-visible {
+.form-select-trigger:focus {
   outline: none;
+  border-color: #157967 !important;
+}
+.form-select-trigger[aria-expanded="true"] {
+  border-color: #157967 !important;
+  box-shadow: none !important;
+}
+.field input:not([type="hidden"]):focus,
+.field select:focus,
+.field textarea:focus,
+.date-picker-trigger:focus,
+.banner-file-input:focus {
+  outline: none;
+  box-shadow: none !important;
   border-color: var(--green) !important;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus-ring) 35%, transparent);
+}
+.date-picker-trigger[data-state="open"] {
+  border-color: var(--green) !important;
+}
+.field input[type="file"]:focus::file-selector-button,
+.banner-file-input:focus::file-selector-button {
+  border-color: var(--green);
 }
 .form-select-trigger:disabled {
   cursor: not-allowed;
@@ -2507,6 +2577,44 @@ tbody td strong {
   padding: 0;
   opacity: 0;
   pointer-events: none;
+}
+.select-field-menu {
+  z-index: 60;
+  width: var(--radix-popover-trigger-width);
+  max-height: min(280px, var(--radix-popover-content-available-height));
+  overflow-y: auto;
+  padding: 5px !important;
+  border: 1px solid #dce9e2;
+  border-radius: 9px;
+  background: #fff;
+  color: #27464d;
+}
+.select-field-menu [role="listbox"] {
+  display: grid;
+  gap: 2px;
+}
+.select-field-option {
+  width: 100%;
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #344b42;
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+.select-field-option:hover,
+.select-field-option:focus-visible,
+.select-field-option[aria-selected="true"] {
+  outline: none;
+  background: #e8f4ee;
+  color: #126c5b;
 }
 .admin-dropdown-content {
   z-index: 60;
@@ -2802,7 +2910,9 @@ tbody td strong {
   animation: coupon-spin 900ms linear infinite;
 }
 @keyframes coupon-spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 @media (max-width: 640px) {
   .coupon-toolbar {

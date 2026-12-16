@@ -9,6 +9,7 @@ export type Conference = {
   amount: string;
   type: "Paid" | "Free" | "Restricted";
   status: "Upcoming" | "Live" | "Past" | "Active" | "Inactive" | "Recorded";
+  dynamicStatus?: "Upcoming" | "Live" | "Past";
   attendees: number;
   speciality?: string;
   specialityId?: string;

@@ -30,6 +30,7 @@ export function ConferencesPage() {
   const [pagination, setPagination] = useState(initialPagination);
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("All statuses");
+  const [dynamicStatus, setDynamicStatus] = useState("All dynamic statuses");
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -53,6 +54,41 @@ export function ConferencesPage() {
       });
       if (search.trim()) params.set("search", search.trim());
       if (status !== "All statuses") params.set("status", status);
+      if (dynamicStatus !== "All dynamic statuses") {
+        const response = await fetch("/api/admin/conferences/all", { cache: "no-store" });
+        const payload = (await response.json().catch(() => null)) as {
+          message?: unknown;
+          data?: unknown;
+        } | null;
+        if (!response.ok || !payload || !Array.isArray(payload.data))
+          throw new Error(getConferenceMessage(payload, "Could not load conferences."));
+        const rows = payload.data.map(normalizeConference);
+        if (rows.some((row) => row === null))
+          throw new Error("The conference list did not match the documented response schema.");
+        const query = search.trim().toLowerCase();
+        const filtered = (rows as Conference[]).filter((row) => {
+          const matchesStatus = status === "All statuses" || row.status === status;
+          const matchesDynamicStatus = row.dynamicStatus === dynamicStatus;
+          const matchesSearch = !query || (row.name + " " + row.venue).toLowerCase().includes(query);
+          return matchesStatus && matchesDynamicStatus && matchesSearch;
+        });
+        const totalPages = Math.max(1, Math.ceil(filtered.length / initialPagination.limit));
+        const currentPage = Math.min(page, totalPages);
+        const startIndex = (currentPage - 1) * initialPagination.limit;
+        startTransition(() => {
+          setConferences(filtered.slice(startIndex, startIndex + initialPagination.limit));
+          setPagination({
+            total: filtered.length,
+            page: currentPage,
+            limit: initialPagination.limit,
+            totalPages,
+            hasNextPage: currentPage < totalPages,
+            hasPrevPage: currentPage > 1,
+          });
+        });
+        if (currentPage !== page) setPage(currentPage);
+        return;
+      }
       const response = await fetch(`/api/admin/conferences?${params}`, {
         cache: "no-store",
       });
@@ -91,7 +127,7 @@ export function ConferencesPage() {
     } finally {
       startTransition(() => setLoading(false));
     }
-  }, [page, search, status]);
+  }, [page, search, status, dynamicStatus]);
 
   useEffect(() => {
     void refresh();
@@ -275,6 +311,19 @@ export function ConferencesPage() {
             setPage(1);
           }}
           options={["All statuses", "Active", "Inactive"].map((value) => ({
+            label: value,
+            value,
+          }))}
+          className="conference-filter-select"
+        />
+        <SelectField
+          name="conference-dynamic-status-filter"
+          value={dynamicStatus}
+          onValueChange={(value) => {
+            setDynamicStatus(value);
+            setPage(1);
+          }}
+          options={["All dynamic statuses", "Upcoming", "Live", "Past"].map((value) => ({
             label: value,
             value,
           }))}

@@ -26,6 +26,7 @@ export function ConferenceForm({
   serverError = "",
 }: Props) {
   const [dateError, setDateError] = useState("");
+  const [conferenceType, setConferenceType] = useState<Conference["type"]>(initial?.type || "Paid");
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
@@ -144,7 +145,8 @@ export function ConferenceForm({
           <Field label="Conference type" required>
             <SelectField
               name="conferenceType"
-              defaultValue={initial?.type || "Paid"}
+              value={conferenceType}
+              onValueChange={(value) => setConferenceType(value as Conference["type"])}
               required
               options={["Paid", "Free", "Restricted"].map((value) => ({
                 value,
@@ -158,6 +160,7 @@ export function ConferenceForm({
               type="number"
               min="0"
               step="0.01"
+              disabled={conferenceType !== "Paid"}
               defaultValue={initial?.amount.replace(/[^0-9.]/g, "")}
             />
           </Field>

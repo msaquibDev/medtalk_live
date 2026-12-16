@@ -24,7 +24,11 @@ export function DatePickerField({ name, placeholder = "Choose a date", initialVa
       <input type="hidden" name={name} value={date ? format(date, "yyyy-MM-dd") : ""} />
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
-          <Button type="button" variant="outline" className="date-picker-trigger">
+          <Button
+            type="button"
+            variant="outline"
+            className="date-picker-trigger"
+          >
             <CalendarDays aria-hidden="true" />
             {date ? format(date, "EEE, MMM d, yyyy") : placeholder}
           </Button>
