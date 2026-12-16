@@ -29,7 +29,8 @@ export function ConferenceTable({
         <thead>
           <tr>
             <th>CONFERENCE NAME</th>
-            <th>DATE &amp; TIME</th>
+            <th>START DATE &amp; TIME</th>
+            <th>END DATE &amp; TIME</th>
             <th>SPECIALITY</th>
             <th>VENUE</th>
             <th>AMOUNT</th>
@@ -52,11 +53,14 @@ export function ConferenceTable({
                   />
                   <span>
                     <strong>{row.name}</strong>
-                    {row.attendees > 0 && <small>{row.attendees.toLocaleString()} registered</small>}
+                    {row.attendees > 0 && (
+                      <small>{row.attendees.toLocaleString()} registered</small>
+                    )}
                   </span>
                 </div>
               </td>
               <td>{row.start}</td>
+              <td>{row.end}</td>
               <td>{specialityName(row)}</td>
               <td>{row.venue}</td>
               <td>{row.amount}</td>
