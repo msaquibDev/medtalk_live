@@ -85,7 +85,7 @@ export function UserProfileForm({
               name="mobile"
               defaultValue={user.mobile.replace(/\D/g, "")}
               autoComplete="tel-national"
-              placeholder="9876543210"
+              placeholder="1234567890"
               required
             />
           </div>

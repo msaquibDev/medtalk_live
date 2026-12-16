@@ -91,7 +91,7 @@ export function FacultyForm({
             <DigitsOnlyInput
               name="phone"
               defaultValue={initialPhone.mobile}
-              placeholder="9876543210"
+              placeholder="1234567890"
               autoComplete="tel-national"
               required
             />
