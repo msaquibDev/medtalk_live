@@ -107,6 +107,9 @@ export function FacultyForm({
             }
             required
             placeholder="Select speciality"
+            searchable
+            searchPlaceholder="Search specialities"
+            noResultsText="No matching specialities."
             options={options.map(({ id, name }) => ({
               value: id,
               label: name,

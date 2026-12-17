@@ -246,6 +246,9 @@ export function ProfilePage() {
               onValueChange={(specialityId) => setForm((current) => ({ ...current, specialityId }))}
               options={specialityOptions}
               required
+              searchable
+              searchPlaceholder="Search specialities"
+              noResultsText="No matching specialities."
             />
           </Field>
           <div className="profile-settings-actions">

@@ -21,19 +21,27 @@ type SelectFieldProps = {
   className?: string;
   contentClassName?: string;
   ariaLabel?: string;
+  searchable?: boolean;
+  searchPlaceholder?: string;
+  noResultsText?: string;
 };
 
 /** Popover-based select matching the User Side dropdown pattern. */
-export function SelectField({ name, options, placeholder = "Select an option", defaultValue, value, onValueChange, required, disabled = false, className, contentClassName, ariaLabel }: SelectFieldProps) {
+export function SelectField({ name, options, placeholder = "Select an option", defaultValue, value, onValueChange, required, disabled = false, className, contentClassName, ariaLabel, searchable = false, searchPlaceholder = "Search options", noResultsText = "No matching options." }: SelectFieldProps) {
   const [internalValue, setInternalValue] = useState(defaultValue ?? "");
   const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
   const selectedValue = value ?? internalValue;
   const selectedOption = options.find((option) => option.value === selectedValue);
+  const filteredOptions = searchable
+    ? options.filter((option) => `${option.label} ${option.value}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()))
+    : options;
 
   function changeValue(nextValue: string) {
     if (value === undefined) setInternalValue(nextValue);
     onValueChange?.(nextValue);
     setOpen(false);
+    setQuery("");
   }
 
   return (
@@ -55,7 +63,7 @@ export function SelectField({ name, options, placeholder = "Select an option", d
           </option>
         ))}
       </select>
-      <Popover open={open} onOpenChange={setOpen} modal={false}>
+      <Popover open={open} onOpenChange={(next) => { setOpen(next); if (!next) setQuery(""); }} modal={false}>
         <PopoverTrigger asChild>
           <button
             type="button"
@@ -76,8 +84,19 @@ export function SelectField({ name, options, placeholder = "Select an option", d
           sideOffset={4}
           className={`select-field-menu ${contentClassName || ""}`}
         >
+          {searchable && (
+            <input
+              className="select-field-search"
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              onKeyDown={(event) => event.stopPropagation()}
+              placeholder={searchPlaceholder}
+              aria-label={searchPlaceholder}
+            />
+          )}
           <div role="listbox" aria-label={ariaLabel || name}>
-            {options.map((option) => (
+            {filteredOptions.map((option) => (
               <button
                 key={option.value}
                 type="button"
@@ -90,6 +109,7 @@ export function SelectField({ name, options, placeholder = "Select an option", d
                 {selectedValue === option.value && <Check size={16} aria-hidden="true" />}
               </button>
             ))}
+            {searchable && filteredOptions.length === 0 && <p className="select-field-no-results">{noResultsText}</p>}
           </div>
         </PopoverContent>
       </Popover>

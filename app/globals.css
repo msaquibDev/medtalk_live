@@ -3677,3 +3677,17 @@ tbody td strong {
     justify-content: center;
   }
 }
+.select-field-search {
+  width: 100%;
+  height: 38px;
+  margin: 0 0 5px;
+  padding: 0 10px;
+  border: 1px solid #d8e3df;
+  border-radius: 7px;
+  color: #263a33;
+  background: #fff;
+  font: inherit;
+  font-size: 14px;
+}
+.select-field-search:focus { outline: none; border-color: #157967; }
+.select-field-no-results { margin: 0; padding: 10px; color: #6f8079; font-size: 13px; }

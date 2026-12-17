@@ -104,6 +104,9 @@ export function ConferenceForm({
             defaultValue={initial?.specialityId || specialities[0]?.id}
             required
             placeholder="Select speciality"
+            searchable
+            searchPlaceholder="Search specialities"
+            noResultsText="No matching specialities."
             options={specialities.map(({ id, name }) => ({
               value: id,
               label: name,

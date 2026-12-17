@@ -98,6 +98,9 @@ export function UserProfileForm({
             name="speciality"
             defaultValue={user.speciality}
             required
+            searchable
+            searchPlaceholder="Search specialities"
+            noResultsText="No matching specialities."
             options={specialityOptions.map((value) => ({
               value,
               label: value,

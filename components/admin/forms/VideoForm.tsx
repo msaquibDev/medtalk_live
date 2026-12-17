@@ -78,6 +78,9 @@ export function VideoForm({
             name="speciality"
             defaultValue={initial?.speciality || options[0]?.name}
             required
+            searchable
+            searchPlaceholder="Search specialities"
+            noResultsText="No matching specialities."
             options={options.map(({ name }) => ({ label: name, value: name }))}
           />
         </Field>
