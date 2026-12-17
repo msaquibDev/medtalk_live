@@ -3,17 +3,27 @@
 import { createContext, useContext } from "react";
 
 export type AdminProfile = {
+  id: string;
   name: string;
   email: string;
   phoneCode: string;
   mobile: string;
+  affiliation: string;
+  specialityId: string;
+  profileImage: string | null;
+  role: "admin";
 };
 
 export const defaultAdminProfile: AdminProfile = {
-  name: "Admin Sharma",
-  email: "admin@meditalk.in",
+  id: "",
+  name: "",
+  email: "",
   phoneCode: "+91",
   mobile: "",
+  affiliation: "",
+  specialityId: "",
+  profileImage: null,
+  role: "admin",
 };
 
 type AdminProfileContextValue = {

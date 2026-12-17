@@ -16,7 +16,6 @@ import {
 import { AdminDataProvider } from "@/components/admin/AdminDataProvider";
 import {
   AdminProfileContext,
-  defaultAdminProfile,
   type AdminProfile,
 } from "@/components/admin/AdminProfileContext";
 import type { ReactNode } from "react";
@@ -29,25 +28,11 @@ const navigation = [
   { label: "Speciality", href: "/specialities", icon: Tags },
 ];
 
-export function AdminShell({ children }: { children: ReactNode }) {
+export function AdminShell({ children, initialProfile }: { children: ReactNode; initialProfile: AdminProfile }) {
   const path = usePathname();
   const router = useRouter();
-  const [profile, setProfile] = useState<AdminProfile>(defaultAdminProfile);
+  const [profile, setProfile] = useState<AdminProfile>(initialProfile);
   const [userCount, setUserCount] = useState<number | null>(null);
-
-  useEffect(() => {
-    try {
-      const savedProfile = localStorage.getItem("meditalk-admin-profile");
-      if (savedProfile) {
-        const parsedProfile = JSON.parse(savedProfile);
-        startTransition(() =>
-          setProfile({ ...defaultAdminProfile, ...parsedProfile }),
-        );
-      }
-    } catch {
-      localStorage.removeItem("meditalk-admin-profile");
-    }
-  }, []);
 
   useEffect(() => {
     let active = true;
@@ -68,7 +53,6 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
   function updateProfile(nextProfile: AdminProfile) {
     setProfile(nextProfile);
-    localStorage.setItem("meditalk-admin-profile", JSON.stringify(nextProfile));
   }
 
   const initials = profile.name
@@ -133,7 +117,11 @@ export function AdminShell({ children }: { children: ReactNode }) {
                   className="profile"
                   aria-label="Edit admin profile"
                 >
-                  <div className="avatar">{initials}</div>
+                  <div className="avatar">
+                    {profile.profileImage ? (
+                      <Image className="admin-avatar-image" src={profile.profileImage} alt="" width={32} height={32} unoptimized />
+                    ) : initials}
+                  </div>
                   <div>
                     <strong>{profile.name}</strong>
                     <small>Administrator</small>
@@ -168,7 +156,11 @@ export function AdminShell({ children }: { children: ReactNode }) {
                   className="header-profile"
                   aria-label="Open admin profile"
                 >
-                  <div className="top-avatar">{initials}</div>
+                  <div className="top-avatar">
+                    {profile.profileImage ? (
+                      <Image className="admin-avatar-image" src={profile.profileImage} alt="" width={32} height={32} unoptimized />
+                    ) : initials}
+                  </div>
                   <div className="admin-meta">
                     <strong>{profile.name}</strong>
                   </div>
