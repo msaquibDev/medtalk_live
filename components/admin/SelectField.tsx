@@ -46,23 +46,6 @@ export function SelectField({ name, options, placeholder = "Select an option", d
 
   return (
     <>
-      <select
-        className="select-field-validation-proxy"
-        name={name}
-        value={selectedValue}
-        required={required}
-        disabled={disabled}
-        tabIndex={-1}
-        aria-hidden="true"
-        onChange={() => undefined}
-      >
-        <option value="" />
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
       <Popover open={open} onOpenChange={(next) => { setOpen(next); if (!next) setQuery(""); }} modal={false}>
         <PopoverTrigger asChild>
           <button
@@ -113,6 +96,23 @@ export function SelectField({ name, options, placeholder = "Select an option", d
           </div>
         </PopoverContent>
       </Popover>
+      <select
+        className="select-field-validation-proxy"
+        name={name}
+        value={selectedValue}
+        required={required}
+        disabled={disabled}
+        tabIndex={-1}
+        aria-hidden="true"
+        onChange={() => undefined}
+      >
+        <option value="" />
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
     </>
   );
 }

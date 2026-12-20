@@ -2619,13 +2619,24 @@ tbody td strong {
 .select-field-placeholder {
   color: #87958d;
 }
-.field select.select-field-validation-proxy {
+.select-field-validation-proxy {
   position: absolute;
   width: 1px;
+  min-width: 0;
+  max-width: 1px;
   height: 1px;
   padding: 0;
+  border: 0;
   opacity: 0;
   pointer-events: none;
+}
+.field select.select-field-validation-proxy {
+  width: 1px;
+  min-width: 0;
+  max-width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
 }
 .select-field-menu {
   z-index: 60;
