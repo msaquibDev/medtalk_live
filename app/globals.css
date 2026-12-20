@@ -106,7 +106,7 @@ button:disabled {
   width: 100%;
   min-width: 0;
   display: grid;
-  grid-template-columns: var(--admin-sidebar-width) minmax(0, 1fr);
+  grid-template-columns: minmax(0, var(--admin-sidebar-width)) minmax(0, 1fr);
 }
 .sidebar {
   width: var(--admin-sidebar-width);
@@ -328,11 +328,13 @@ button:disabled {
 }
 .main-area {
   grid-column: 2;
-  width: 100%;
+  width: auto;
   max-width: 100%;
   min-width: 0;
 }
 .topbar {
+  width: 100%;
+  min-width: 0;
   height: 62px;
   background: var(--surface);
   border-bottom: 1px solid var(--line);
@@ -341,7 +343,11 @@ button:disabled {
   justify-content: space-between;
   padding: 0 40px;
 }
+.topbar > * {
+  min-width: 0;
+}
 .crumb {
+  min-width: 0;
   color: #98a19d;
   font-size: 11px;
 }
@@ -355,11 +361,14 @@ button:disabled {
 }
 .top-actions {
   display: flex;
+  min-width: 0;
   align-items: center;
   gap: 11px;
 }
 .header-profile {
   display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
   align-items: center;
   gap: 9px;
   padding: 5px 8px;
@@ -414,6 +423,7 @@ button:disabled {
 .admin-meta strong {
   font-size: 11px;
   font-weight: 650;
+  overflow-wrap: anywhere;
 }
 .admin-meta small {
   font-size: 9px;
@@ -2609,7 +2619,7 @@ tbody td strong {
 .select-field-placeholder {
   color: #87958d;
 }
-.select-field-validation-proxy {
+.field select.select-field-validation-proxy {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -3269,6 +3279,9 @@ tbody td strong {
   width: 100%;
   min-width: 0;
   padding-top: 22px;
+}
+.profile-settings-form .field {
+  min-width: 0;
 }
 .profile-settings-form > * {
   min-width: 0;
