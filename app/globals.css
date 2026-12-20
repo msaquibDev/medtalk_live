@@ -101,11 +101,15 @@ button:disabled {
   cursor: not-allowed;
 }
 .app-shell {
+  --admin-sidebar-width: 250px;
   min-height: 100vh;
-  display: flex;
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: var(--admin-sidebar-width) minmax(0, 1fr);
 }
 .sidebar {
-  width: 250px;
+  width: var(--admin-sidebar-width);
   background: var(--surface);
   border-right: 1px solid var(--line);
   display: flex;
@@ -323,8 +327,9 @@ button:disabled {
   letter-spacing: 1px;
 }
 .main-area {
-  margin-left: 250px;
-  flex: 1;
+  grid-column: 2;
+  width: 100%;
+  max-width: 100%;
   min-width: 0;
 }
 .topbar {
@@ -416,6 +421,8 @@ button:disabled {
   margin-top: 3px;
 }
 .page-content {
+  width: 100%;
+  min-width: 0;
   max-width: 1480px;
   margin: 0 auto;
   padding: 36px 40px 54px;
@@ -1800,11 +1807,8 @@ tbody td strong {
   object-fit: cover;
 }
 @media (max-width: 1100px) {
-  .sidebar {
-    width: 220px;
-  }
-  .main-area {
-    margin-left: 220px;
+  .app-shell {
+    --admin-sidebar-width: 220px;
   }
   .page-content {
     padding: 30px 24px;
@@ -1827,8 +1831,10 @@ tbody td strong {
   }
 }
 @media (max-width: 760px) {
+  .app-shell {
+    --admin-sidebar-width: 62px;
+  }
   .sidebar {
-    width: 62px;
     padding: 17px 8px;
   }
   .brand {
@@ -1865,9 +1871,6 @@ tbody td strong {
   }
   .profile {
     justify-content: center;
-  }
-  .main-area {
-    margin-left: 62px;
   }
   .topbar {
     height: 54px;
@@ -3193,18 +3196,36 @@ tbody td strong {
 .not-found-foot {
   font-size: 10px;
 }
+.admin-profile-page {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+.admin-profile-page .page-heading,
+.admin-profile-page .page-heading > div {
+  min-width: 0;
+  max-width: 100%;
+}
+.admin-profile-page .page-heading {
+  flex-wrap: wrap;
+}
 .profile-settings-panel {
+  width: 100%;
   max-width: 680px;
-  padding: 26px;
+  min-width: 0;
+  padding: clamp(16px, 2.5vw, 26px);
 }
 .profile-settings-heading {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 14px;
+  min-width: 0;
   padding-bottom: 22px;
   border-bottom: 1px solid var(--line);
 }
 .profile-settings-avatar {
+  flex: 0 0 48px;
   width: 48px;
   height: 48px;
   font-size: 15px;
@@ -3222,43 +3243,64 @@ tbody td strong {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+.admin-profile-image-actions > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.admin-profile-image-actions strong {
+  color: var(--ink);
+  font-size: 14px;
 }
 .admin-profile-file {
   display: none;
-}
-.admin-profile-remove {
-  border: 0;
-  background: transparent;
-  color: #a64f4e;
-  font-size: 12px;
-  cursor: pointer;
 }
 .profile-form-error {
   flex-basis: 100%;
   color: #b42318;
   font-size: 12px;
 }
-.profile-settings-heading h2 {
-  margin: 0;
-  color: var(--ink);
-  font-size: 19px;
-}
-.profile-settings-heading p {
-  margin: 5px 0 0;
-  color: #829087;
-  font-size: 13px;
-}
 .profile-settings-form {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 18px;
+  width: 100%;
+  min-width: 0;
   padding-top: 22px;
+}
+.profile-settings-form > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.profile-settings-form .field input,
+.profile-settings-form .form-select-trigger {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+.profile-settings-form .phone-number-fields {
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.4fr);
+  width: 100%;
+  min-width: 0;
+}
+.profile-settings-form .phone-number-fields > input {
+  width: 100%;
 }
 .profile-settings-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: 15px;
+  min-width: 0;
   padding-top: 8px;
+}
+.profile-settings-actions > * {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 .profile-settings-actions [role="status"] {
   color: var(--green);
