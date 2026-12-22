@@ -29,6 +29,32 @@ type HallPagination = {
   hasNextPage: boolean;
   hasPrevPage: boolean;
 };
+
+type PublicQuestion = {
+  _id: string;
+  userId?: { fullName?: string } | null;
+  hallId?: { hallName?: string; slug?: string } | null;
+  question?: string;
+  createdAt?: string;
+};
+
+type QuestionPagination = {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+  from?: number;
+  to?: number;
+  hasPreviousPage?: boolean;
+  hasNextPage?: boolean;
+};
+
+const emptyQuestionPagination: QuestionPagination = {
+  page: 1,
+  limit: 20,
+  total: 0,
+  totalPages: 1,
+};
 const emptyHallPagination: HallPagination = {
   total: 0,
   page: 1,
@@ -216,11 +242,15 @@ export function ConferenceManagePage() {
   const [registrationDetailsLoading, setRegistrationDetailsLoading] =
     useState(false);
   const [registrationDetailsError, setRegistrationDetailsError] = useState("");
-  const [questions, setQuestions] = useState([
-    ["When should patients begin screening?", "Dr. Ananya Bose", "2 min ago"],
-    ["What is the role of robotic surgery?", "Dr. Vikram Rao", "18 min ago"],
-    ["Can you share the latest guidelines?", "Dr. Kavita Shah", "42 min ago"],
-  ]);
+  const [questions, setQuestions] = useState<PublicQuestion[]>([]);
+  const [questionPagination, setQuestionPagination] = useState(emptyQuestionPagination);
+  const [questionPage, setQuestionPage] = useState(1);
+  const [questionSearch, setQuestionSearch] = useState("");
+  const [questionHall, setQuestionHall] = useState("All halls");
+  const [questionSortBy, setQuestionSortBy] = useState("createdAt");
+  const [questionOrder, setQuestionOrder] = useState("desc");
+  const [questionsLoading, setQuestionsLoading] = useState(false);
+  const [questionsError, setQuestionsError] = useState("");
   const hallList = hallRows;
 
   const refreshRegistrations = useCallback(async () => {
@@ -386,6 +416,53 @@ export function ConferenceManagePage() {
     const timer = window.setTimeout(() => setHallNotice(""), 3000);
     return () => window.clearTimeout(timer);
   }, [hallNotice]);
+
+  const refreshQuestions = useCallback(async () => {
+    if (!slug) return;
+    setQuestionsLoading(true);
+    setQuestionsError("");
+    const params = new URLSearchParams({
+      page: String(questionPage),
+      limit: String(emptyQuestionPagination.limit),
+      sortBy: questionSortBy,
+      order: questionOrder,
+    });
+    if (questionSearch.trim()) params.set("search", questionSearch.trim());
+    const hall = hallRows.find((item) => item.slug === questionHall);
+    const path =
+      questionHall !== "All halls" && hall?.slug
+        ? `/halls/slug/${encodeURIComponent(hall.slug)}`
+        : "";
+    try {
+      const response = await fetch(
+        `/api/admin/questions/conferences/slug/${encodeURIComponent(slug)}${path}?${params.toString()}`,
+        { cache: "no-store" },
+      );
+      const payload = await response.json().catch(() => null) as {
+        success?: boolean;
+        message?: string;
+        data?: unknown;
+        pagination?: QuestionPagination;
+      } | null;
+      if (!response.ok || payload?.success !== true || !Array.isArray(payload.data) || !payload.pagination) {
+        throw new Error(payload?.message || "Could not load live questions.");
+      }
+      setQuestions(payload.data as PublicQuestion[]);
+      setQuestionPagination(payload.pagination);
+    } catch (error) {
+      setQuestions([]);
+      setQuestionPagination(emptyQuestionPagination);
+      setQuestionsError(error instanceof Error ? error.message : "Could not load live questions.");
+    } finally {
+      setQuestionsLoading(false);
+    }
+  }, [slug, questionPage, questionSearch, questionHall, questionSortBy, questionOrder, hallRows]);
+
+  useEffect(() => {
+    if (tab !== "Live Q&A") return;
+    const timer = window.setTimeout(() => { void refreshQuestions(); }, 0);
+    return () => window.clearTimeout(timer);
+  }, [refreshQuestions, tab]);
 
   async function saveHall(value: HallSaveValue) {
     const conferenceId = String(conference?.id || "");
@@ -571,7 +648,7 @@ export function ConferenceManagePage() {
           >
             {item}
             {item === "Live Q&A" && (
-              <span className="tab-count">{questions.length}</span>
+              <span className="tab-count">{questionPagination.total}</span>
             )}
           </button>
         ))}
@@ -742,30 +819,98 @@ export function ConferenceManagePage() {
           </>
         )}
         {tab === "Live Q&A" && (
-          <div className="qa-list">
-            {questions.map((question, index) => (
-              <div className="qa-item" key={index}>
-                <div className="question-mark">Q</div>
-                <div className="qa-body">
-                  <strong>{question[0]}</strong>
-                  <small>
-                    {question[1]} | {question[2]}
-                  </small>
-                </div>
-                <button
-                  type="button"
-                  className="secondary small"
-                  onClick={() =>
-                    setQuestions((current) =>
-                      current.filter((_, row) => row !== index),
-                    )
-                  }
-                >
-                  Mark answered
-                </button>
+          <>
+            <div className="table-toolbar hall-toolbar">
+              <SearchField
+                value={questionSearch}
+                onChange={(value) => {
+                  setQuestionSearch(value);
+                  setQuestionPage(1);
+                }}
+                placeholder="Search questions..."
+              />
+              <div className="table-toolbar-actions">
+                <SelectField
+                  name="question-hall-filter"
+                  ariaLabel="Question hall"
+                  value={questionHall}
+                  onValueChange={(value) => {
+                    setQuestionHall(value);
+                    setQuestionPage(1);
+                  }}
+                  options={[
+                    { label: "All halls", value: "All halls" },
+                    ...hallRows
+                      .filter((hall) => Boolean(hall.slug))
+                      .map((hall) => ({ label: hall.name, value: hall.slug as string })),
+                  ]}
+                />
+                <SelectField
+                  name="question-sort"
+                  ariaLabel="Question sort"
+                  value={questionSortBy}
+                  onValueChange={setQuestionSortBy}
+                  options={[
+                    { label: "Created date", value: "createdAt" },
+                    { label: "Updated date", value: "updatedAt" },
+                  ]}
+                />
+                <SelectField
+                  name="question-order"
+                  ariaLabel="Question order"
+                  value={questionOrder}
+                  onValueChange={setQuestionOrder}
+                  options={[
+                    { label: "Newest/descending", value: "desc" },
+                    { label: "Oldest/ascending", value: "asc" },
+                  ]}
+                />
               </div>
-            ))}
-          </div>
+            </div>
+            {questionsError && (
+              <p className="form-error" role="alert">
+                {questionsError}{" "}
+                <button className="text-button" type="button" onClick={() => void refreshQuestions()}>
+                  Retry
+                </button>
+              </p>
+            )}
+            <div className="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>MEMBER</th>
+                    <th>QUESTION</th>
+                    <th>HALL</th>
+                    <th>SUBMITTED</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {questions.map((question) => (
+                    <tr key={question._id}>
+                      <td><strong>{question.userId?.fullName || "—"}</strong></td>
+                      <td>{question.question || "—"}</td>
+                      <td>{question.hallId?.hallName || "—"}</td>
+                      <td>{displayDate(question.createdAt)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {questionsLoading && <div className="empty-state" role="status">Loading questions…</div>}
+              {!questionsLoading && !questionsError && questions.length === 0 && (
+                <div className="empty-state">No public questions found.</div>
+              )}
+            </div>
+            {!questionsLoading && !questionsError && questionPagination.total > 0 && (
+              <TablePagination
+                totalItems={questionPagination.total}
+                page={questionPage}
+                pageSize={questionPagination.limit}
+                onPageChange={setQuestionPage}
+                itemLabel="questions"
+              />
+            )}
+          </>
         )}
         {tab === "Registered users" && (
           <>
