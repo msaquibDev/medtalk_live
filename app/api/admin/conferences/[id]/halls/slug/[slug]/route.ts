@@ -7,15 +7,15 @@ async function forward(request: Request, context: Context, method: "GET" | "PUT"
   if (!token) return hallError("Please sign in again.", 401);
   const { id: conferenceId, slug } = await context.params;
   try {
+    const form = method === "PUT" ? await request.formData() : undefined;
     return hallResponse(await fetch(
       conferenceHallsUrl(conferenceId, `/slug/${encodeURIComponent(slug)}`),
       {
         method,
         headers: {
           Authorization: `Bearer ${token}`,
-          ...(method === "PUT" ? { "Content-Type": "application/json" } : {}),
         },
-        body: method === "PUT" ? await request.text() : undefined,
+        body: form,
         cache: "no-store",
       },
     ));

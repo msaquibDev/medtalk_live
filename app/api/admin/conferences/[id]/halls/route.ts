@@ -21,10 +21,12 @@ export async function POST(request: Request, context: Context) {
   if (!token) return hallError("Please sign in again.", 401);
   const { id: conferenceId } = await context.params;
   try {
+    const form = await request.formData();
     return hallResponse(await fetch(conferenceHallsUrl(conferenceId), {
       method: "POST",
-      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-      body: await request.text(), cache: "no-store",
+      headers: { Authorization: `Bearer ${token}` },
+      body: form,
+      cache: "no-store",
     }));
   } catch {
     return hallError("Could not reach the hall service. Try again shortly.", 502);

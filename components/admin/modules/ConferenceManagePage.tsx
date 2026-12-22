@@ -6,7 +6,11 @@ import { Check } from "lucide-react";
 import type { Conference } from "@/components/admin/model";
 import { getConferenceMessage, normalizeConference } from "@/lib/conferences";
 import { CouponManager } from "@/components/admin/CouponManager";
-import { HallForm, type Hall } from "@/components/admin/forms/HallForm";
+import {
+  HallForm,
+  type Hall,
+  type HallSaveValue,
+} from "@/components/admin/forms/HallForm";
 import { HallDetailsDialog } from "@/components/admin/forms/HallDetailsDialog";
 import { RowActions } from "@/components/admin/RowActions";
 import { SearchField } from "@/components/admin/PageHeading";
@@ -107,6 +111,9 @@ function normalizeHall(value: unknown): Hall | null {
   return {
     id: item._id,
     ...(typeof item.slug === "string" ? { slug: item.slug } : {}),
+    ...(typeof item.videoThumbnail === "string"
+      ? { videoThumbnail: item.videoThumbnail }
+      : {}),
     name: item.hallName,
     link: item.streamLink,
     status: item.status,
@@ -301,6 +308,11 @@ export function ConferenceManagePage() {
   }
 
   const refreshHalls = useCallback(async () => {
+    const conferenceId = String(conference?.id || "");
+    if (!conferenceId) {
+      setHallLoading(false);
+      return;
+    }
     startTransition(() => {
       setHallLoading(true);
       setHallError("");
@@ -321,7 +333,7 @@ export function ConferenceManagePage() {
       params.set("status", hallFilter);
     try {
       const response = await fetch(
-        `/api/admin/conferences/${encodeURIComponent(String(conference?.id || ""))}/halls${path}?${params}`,
+        `/api/admin/conferences/${encodeURIComponent(conferenceId)}/halls${path}?${params}`,
         { cache: "no-store" },
       );
       const payload = (await readHallPayload(response)) as {
@@ -375,21 +387,33 @@ export function ConferenceManagePage() {
     return () => window.clearTimeout(timer);
   }, [hallNotice]);
 
-  async function saveHall(value: Omit<Hall, "id">) {
+  async function saveHall(value: HallSaveValue) {
+    const conferenceId = String(conference?.id || "");
+    if (!conferenceId) {
+      setHallFormError(
+        "Conference details are still loading. Close this form and try again.",
+      );
+      return;
+    }
     setHallSaving(true);
     setHallFormError("");
     try {
-      const body = {
-        hallName: value.name,
-        streamLink: value.link,
-        status: value.status,
-      };
+      const form = new FormData();
+      form.set("hallName", value.name);
+      form.set("streamLink", value.link);
+      form.set("status", value.status);
+      if (value.videoThumbnailFile) {
+        form.set(
+          "videoThumbnail",
+          value.videoThumbnailFile,
+          value.videoThumbnailFile.name,
+        );
+      }
       const response = await fetch(
-        `/api/admin/conferences/${encodeURIComponent(String(conference?.id || ""))}/halls${editingHall ? `/slug/${encodeURIComponent(editingHall.slug || editingHall.id)}` : ""}`,
+        `/api/admin/conferences/${encodeURIComponent(conferenceId)}/halls${editingHall ? `/slug/${encodeURIComponent(editingHall.slug || editingHall.id)}` : ""}`,
         {
           method: editingHall ? "PUT" : "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body),
+          body: form,
         },
       );
       await readHallPayload(response);
@@ -411,10 +435,15 @@ export function ConferenceManagePage() {
   }
 
   async function deleteHall(hallId: string) {
+    const conferenceId = String(conference?.id || "");
+    if (!conferenceId) {
+      setHallError("Conference details are still loading.");
+      return;
+    }
     setHallError("");
     try {
       const response = await fetch(
-        `/api/admin/conferences/${encodeURIComponent(String(conference?.id || ""))}/halls/slug/${encodeURIComponent(hallId)}`,
+        `/api/admin/conferences/${encodeURIComponent(conferenceId)}/halls/slug/${encodeURIComponent(hallId)}`,
         { method: "DELETE" },
       );
       await readHallPayload(response);
@@ -430,13 +459,19 @@ export function ConferenceManagePage() {
   }
 
   async function openHallDetails(hallId: string) {
+    const conferenceId = String(conference?.id || "");
+    if (!conferenceId) {
+      setHallDetailsOpen(true);
+      setHallDetailsError("Conference details are still loading.");
+      return;
+    }
     setHallDetailsOpen(true);
     setHallDetails(undefined);
     setHallDetailsLoading(true);
     setHallDetailsError("");
     try {
       const response = await fetch(
-        `/api/admin/conferences/${encodeURIComponent(String(conference?.id || ""))}/halls/slug/${encodeURIComponent(hallId)}`,
+        `/api/admin/conferences/${encodeURIComponent(conferenceId)}/halls/slug/${encodeURIComponent(hallId)}`,
         { cache: "no-store" },
       );
       const payload = (await readHallPayload(response)) as {
@@ -632,7 +667,19 @@ export function ConferenceManagePage() {
                   {hallList.map((hall) => (
                     <tr key={hall.id}>
                       <td>
-                        <strong>{hall.name}</strong>
+                        <div className="hall-name-with-thumbnail">
+                          {hall.videoThumbnail ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={hall.videoThumbnail}
+                              alt={`${hall.name} thumbnail`}
+                              className="hall-thumbnail-table"
+                            />
+                          ) : (
+                            <span className="hall-thumbnail-missing" />
+                          )}
+                          <strong>{hall.name}</strong>
+                        </div>
                       </td>
                       <td>
                         <a
@@ -898,6 +945,7 @@ export function ConferenceManagePage() {
                     <th>PAYMENT STATUS</th>
                     <th>AMOUNT</th>
                     <th>PAYMENT METHOD</th>
+                    <th>ACTION</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -924,6 +972,17 @@ export function ConferenceManagePage() {
                         {registration.currency || ""}
                       </td>
                       <td>{registration.paymentMethod || "—"}</td>
+                      <td>
+                        <button
+                          type="button"
+                          className="manage-button"
+                          onClick={() =>
+                            void openRegistrationDetails(registration._id)
+                          }
+                        >
+                          View
+                        </button>
+                      </td>
                     </tr>
                   ))}
                 </tbody>

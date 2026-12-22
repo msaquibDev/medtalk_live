@@ -10,8 +10,7 @@ async function forward(request: Request, context: Context, method: "GET" | "PUT"
     const headers: Record<string, string> = { Authorization: `Bearer ${token}` };
     const init: RequestInit = { method, headers, cache: "no-store" };
     if (method === "PUT") {
-      headers["Content-Type"] = "application/json";
-      init.body = await request.text();
+      init.body = await request.formData();
     }
     return hallResponse(await fetch(conferenceHallsUrl(conferenceId, `/${encodeURIComponent(hallId)}`), init));
   } catch {

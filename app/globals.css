@@ -2050,6 +2050,10 @@ tbody td strong {
   font-size: 13px;
   overflow-wrap: anywhere;
 }
+.hall-detail-list dd:has(.hall-thumbnail-preview) {
+  display: grid;
+  gap: 8px;
+}
 .table-filter-select {
   min-width: 148px;
 }
@@ -3603,6 +3607,32 @@ tbody td strong {
   border: 1px solid var(--line);
   border-radius: 9px;
   background: #eaf2ed;
+}
+.hall-thumbnail-preview {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #eaf2ed;
+}
+.hall-thumbnail-table {
+  width: 96px;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #eaf2ed;
+}
+.hall-thumbnail-missing {
+  color: var(--text-secondary);
+}
+.hall-name-with-thumbnail {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 .banner-upload-controls {
   display: flex;
