@@ -1,9 +1,8 @@
 "use client";
 
-import { startTransition, useCallback, useEffect, useMemo, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { startTransition, useCallback, useEffect, useState } from "react";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Check } from "lucide-react";
-import { useAdminData } from "@/components/admin/AdminDataProvider";
 import type { Conference } from "@/components/admin/model";
 import { getConferenceMessage, normalizeConference } from "@/lib/conferences";
 import { CouponManager } from "@/components/admin/CouponManager";
@@ -35,6 +34,66 @@ const emptyHallPagination: HallPagination = {
   hasPrevPage: false,
 };
 
+type ConferenceRegistration = {
+  _id: string;
+  registrationNumber?: string;
+  conferenceId?: {
+    _id?: string;
+    conferenceName?: string;
+    startDateTime?: string;
+    endDateTime?: string;
+    venue?: string;
+  };
+  userId?: {
+    fullName?: string;
+    email?: string;
+    mobile?: string;
+    affiliation?: string;
+  };
+  conferenceType?: string;
+  registrationStatus?: string;
+  paymentStatus?: string;
+  couponId?: { couponCode?: string } | null;
+  couponCode?: string | null;
+  amount?: number;
+  currency?: string;
+  paymentGateway?: string | null;
+  cashfreeOrderId?: string | null;
+  cashfreePaymentId?: string | null;
+  paymentMethod?: string | null;
+  paidAt?: string | null;
+  confirmedAt?: string | null;
+  cancelledAt?: string | null;
+  adminRemarks?: string | null;
+  createdAt?: string;
+};
+
+type RegistrationPagination = {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+  from?: number;
+  to?: number;
+  hasPreviousPage?: boolean;
+  hasNextPage?: boolean;
+};
+
+const emptyRegistrationPagination: RegistrationPagination = {
+  page: 1,
+  limit: 20,
+  total: 0,
+  totalPages: 1,
+};
+
+function displayDate(value?: string | null) {
+  if (!value) return "—";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? value
+    : date.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
+}
+
 function normalizeHall(value: unknown): Hall | null {
   if (!value || typeof value !== "object") return null;
   const item = value as Record<string, unknown>;
@@ -58,7 +117,7 @@ async function readHallPayload(response: Response) {
 export function ConferenceManagePage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
-  const { users } = useAdminData();
+  const searchParams = useSearchParams();
   const [conference, setConference] = useState<Conference | null>(null);
   const [loadingConference, setLoadingConference] = useState(true);
   const [conferenceError, setConferenceError] = useState("");
@@ -98,7 +157,9 @@ export function ConferenceManagePage() {
       active = false;
     };
   }, [id]);
-  const [tab, setTab] = useState(tabs[0]);
+  const [tab, setTab] = useState(
+    searchParams.get("tab") === "Registered users" ? "Registered users" : tabs[0],
+  );
   const [hallRows, setHallRows] = useState<Hall[]>([]);
   const [hallPagination, setHallPagination] = useState(emptyHallPagination);
   const [hallPage, setHallPage] = useState(1);
@@ -117,33 +178,81 @@ export function ConferenceManagePage() {
   const [hallDetailsLoading, setHallDetailsLoading] = useState(false);
   const [hallDetailsError, setHallDetailsError] = useState("");
   const [userSearch, setUserSearch] = useState("");
-  const [userFilter, setUserFilter] = useState("All access");
+  const [userFilter, setUserFilter] = useState("All statuses");
+  const [registrationRows, setRegistrationRows] = useState<ConferenceRegistration[]>([]);
+  const [registrationPagination, setRegistrationPagination] = useState(emptyRegistrationPagination);
+  const [registrationPage, setRegistrationPage] = useState(1);
+  const [registrationLoading, setRegistrationLoading] = useState(false);
+  const [registrationError, setRegistrationError] = useState("");
+  const [registrationDetails, setRegistrationDetails] = useState<ConferenceRegistration | null>(null);
+  const [registrationDetailsLoading, setRegistrationDetailsLoading] = useState(false);
+  const [registrationDetailsError, setRegistrationDetailsError] = useState("");
   const [questions, setQuestions] = useState([
     ["When should patients begin screening?", "Dr. Ananya Bose", "2 min ago"],
     ["What is the role of robotic surgery?", "Dr. Vikram Rao", "18 min ago"],
     ["Can you share the latest guidelines?", "Dr. Kavita Shah", "42 min ago"],
   ]);
   const hallList = hallRows;
-  const registrationRows = useMemo(
-    () =>
-      users
-        .slice(0, 5)
-        .map((user) => ({
-          ...user,
-          access: conference?.type === "Paid" ? conference.amount : "Free",
-        }))
-        .filter(
-          (user) =>
-            `${user.name} ${user.email} ${user.mobile}`
-              .toLowerCase()
-              .includes(userSearch.toLowerCase()) &&
-            (userFilter === "All access" ||
-              (userFilter === "Free"
-                ? user.access === "Free"
-                : user.access !== "Free")),
-        ),
-    [users, conference, userSearch, userFilter],
-  );
+
+  const refreshRegistrations = useCallback(async () => {
+    setRegistrationLoading(true);
+    setRegistrationError("");
+    const params = new URLSearchParams({
+      conferenceId: id,
+      page: String(registrationPage),
+      limit: String(emptyRegistrationPagination.limit),
+    });
+    if (userSearch.trim()) params.set("search", userSearch.trim());
+    if (userFilter !== "All statuses") params.set("registrationStatus", userFilter);
+    try {
+      const response = await fetch(`/api/admin/conference-registrations?${params.toString()}`, { cache: "no-store" });
+      const payload = await response.json().catch(() => null) as {
+        success?: boolean;
+        message?: string;
+        data?: unknown;
+        pagination?: RegistrationPagination;
+      } | null;
+      if (!response.ok || payload?.success !== true || !Array.isArray(payload.data) || !payload.pagination) {
+        throw new Error(payload?.message || "Could not load registered users.");
+      }
+      setRegistrationRows(payload.data as ConferenceRegistration[]);
+      setRegistrationPagination(payload.pagination);
+    } catch (error) {
+      setRegistrationRows([]);
+      setRegistrationPagination(emptyRegistrationPagination);
+      setRegistrationError(error instanceof Error ? error.message : "Could not load registered users.");
+    } finally {
+      setRegistrationLoading(false);
+    }
+  }, [id, registrationPage, userFilter, userSearch]);
+
+  useEffect(() => {
+    if (tab !== "Registered users") return;
+    const timer = window.setTimeout(() => { void refreshRegistrations(); }, 0);
+    return () => window.clearTimeout(timer);
+  }, [refreshRegistrations, tab]);
+
+  async function openRegistrationDetails(registrationId: string) {
+    setRegistrationDetailsLoading(true);
+    setRegistrationDetailsError("");
+    setRegistrationDetails(null);
+    try {
+      const response = await fetch(`/api/admin/conference-registrations/${encodeURIComponent(registrationId)}`, { cache: "no-store" });
+      const payload = await response.json().catch(() => null) as {
+        success?: boolean;
+        message?: string;
+        data?: ConferenceRegistration;
+      } | null;
+      if (!response.ok || payload?.success !== true || !payload.data) {
+        throw new Error(payload?.message || "Could not load registration details.");
+      }
+      setRegistrationDetails(payload.data);
+    } catch (error) {
+      setRegistrationDetailsError(error instanceof Error ? error.message : "Could not load registration details.");
+    } finally {
+      setRegistrationDetailsLoading(false);
+    }
+  }
 
   const refreshHalls = useCallback(async () => {
     startTransition(() => {
@@ -242,13 +351,20 @@ export function ConferenceManagePage() {
     downloadCsv(
       `meditalk-${conference?.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-registrations.csv`,
       [
-        ["Full name", "Email", "Mobile", "Registered at", "Amount paid"],
-        ...registrationRows.map((user) => [
-          user.name,
-          user.email,
-          user.mobile,
-          user.registeredAt,
-          user.access,
+        ["Registration number", "Full name", "Email", "Mobile", "Affiliation", "Conference type", "Registration status", "Payment status", "Amount", "Payment method", "Coupon", "Registered at"],
+        ...registrationRows.map((registration) => [
+          registration.registrationNumber || "",
+          registration.userId?.fullName || "",
+          registration.userId?.email || "",
+          registration.userId?.mobile || "",
+          registration.userId?.affiliation || "",
+          registration.conferenceType || "",
+          registration.registrationStatus || "",
+          registration.paymentStatus || "",
+          registration.amount ?? "",
+          registration.paymentMethod || "",
+          registration.couponId?.couponCode || registration.couponCode || "",
+          registration.createdAt || "",
         ]),
       ],
     );
@@ -462,52 +578,112 @@ export function ConferenceManagePage() {
           <>
             <TableToolbar
               search={userSearch}
-              onSearch={setUserSearch}
+              onSearch={(value) => {
+                setUserSearch(value);
+                setRegistrationPage(1);
+              }}
               placeholder="Search registered users..."
               filter={userFilter}
-              onFilter={setUserFilter}
-              filterOptions={["All access", "Paid", "Free"].map((value) => ({
+              onFilter={(value) => {
+                setUserFilter(value);
+                setRegistrationPage(1);
+              }}
+              filterOptions={["All statuses", "PendingPayment", "Confirmed", "PaymentFailed", "Cancelled"].map((value) => ({
                 label: value,
                 value,
               }))}
               onExport={exportUsers}
             />
+            {(registrationDetailsLoading || registrationDetailsError || registrationDetails) && (
+              <div className="panel" style={{ marginBottom: 16 }}>
+                <div className="manage-panel-head">
+                  <div><h2>Registration details</h2></div>
+                  <button type="button" className="secondary small" onClick={() => setRegistrationDetails(null)}>Close</button>
+                </div>
+                {registrationDetailsLoading && <div className="empty-state">Loading registration details…</div>}
+                {registrationDetailsError && <p className="form-error" role="alert">{registrationDetailsError}</p>}
+                {registrationDetails && (
+                  <div className="detail-grid">
+                    <p><strong>Registration number</strong><br />{registrationDetails.registrationNumber || "—"}</p>
+                    <p><strong>Member</strong><br />{registrationDetails.userId?.fullName || "—"}</p>
+                    <p><strong>Email</strong><br />{registrationDetails.userId?.email || "—"}</p>
+                    <p><strong>Mobile</strong><br />{registrationDetails.userId?.mobile || "—"}</p>
+                    <p><strong>Affiliation</strong><br />{registrationDetails.userId?.affiliation || "—"}</p>
+                    <p><strong>Conference</strong><br />{registrationDetails.conferenceId?.conferenceName || conference?.name || "—"}</p>
+                    <p><strong>Registration status</strong><br />{registrationDetails.registrationStatus || "—"}</p>
+                    <p><strong>Payment status</strong><br />{registrationDetails.paymentStatus || "—"}</p>
+                    <p><strong>Amount</strong><br />{registrationDetails.amount ?? "—"} {registrationDetails.currency || ""}</p>
+                    <p><strong>Payment gateway</strong><br />{registrationDetails.paymentGateway || "—"}</p>
+                    <p><strong>Cashfree order ID</strong><br />{registrationDetails.cashfreeOrderId || "—"}</p>
+                    <p><strong>Cashfree payment ID</strong><br />{registrationDetails.cashfreePaymentId || "—"}</p>
+                    <p><strong>Payment method</strong><br />{registrationDetails.paymentMethod || "—"}</p>
+                    <p><strong>Coupon</strong><br />{registrationDetails.couponId?.couponCode || registrationDetails.couponCode || "—"}</p>
+                    <p><strong>Registered</strong><br />{displayDate(registrationDetails.createdAt)}</p>
+                    <p><strong>Paid</strong><br />{displayDate(registrationDetails.paidAt)}</p>
+                    <p><strong>Confirmed</strong><br />{displayDate(registrationDetails.confirmedAt)}</p>
+                    <p><strong>Cancelled</strong><br />{displayDate(registrationDetails.cancelledAt)}</p>
+                    <p><strong>Admin remarks</strong><br />{registrationDetails.adminRemarks || "—"}</p>
+                  </div>
+                )}
+              </div>
+            )}
+            {registrationError && <p className="form-error" role="alert">{registrationError} <button className="text-button" type="button" onClick={() => void refreshRegistrations()}>Retry</button></p>}
             <div className="table-scroll">
               <table>
                 <thead>
                   <tr>
+                    <th>REGISTRATION NUMBER</th>
                     <th>FULL NAME</th>
                     <th>EMAIL ADDRESS</th>
+                    <th>MOBILE</th>
+                    <th>AFFILIATION</th>
+                    <th>CONFERENCE TYPE</th>
                     <th>REGISTERED AT</th>
-                    <th>AMOUNT PAID</th>
-                    <th>STATUS</th>
+                    <th>REGISTRATION STATUS</th>
+                    <th>PAYMENT STATUS</th>
+                    <th>AMOUNT</th>
+                    <th>PAYMENT METHOD</th>
+                    <th>COUPON</th>
+                    <th>ACTION</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {registrationRows.map((user) => (
-                    <tr key={user.id}>
-                      <td>
-                        <strong>{user.name}</strong>
-                      </td>
-                      <td>{user.email}</td>
-                      <td>{user.registeredAt}</td>
-                      <td>{user.access}</td>
+                  {registrationRows.map((registration) => (
+                    <tr key={registration._id}>
+                      <td>{registration.registrationNumber || "—"}</td>
+                      <td><strong>{registration.userId?.fullName || "—"}</strong></td>
+                      <td>{registration.userId?.email || "—"}</td>
+                      <td>{registration.userId?.mobile || "—"}</td>
+                      <td>{registration.userId?.affiliation || "—"}</td>
+                      <td>{registration.conferenceType || "—"}</td>
+                      <td>{displayDate(registration.createdAt)}</td>
                       <td>
                         <span className="status-pill active-pill">
                           <i />
-                          Confirmed
+                          {registration.registrationStatus || "—"}
                         </span>
                       </td>
+                      <td>{registration.paymentStatus || "—"}</td>
+                      <td>{registration.amount ?? "—"} {registration.currency || ""}</td>
+                      <td>{registration.paymentMethod || "—"}</td>
+                      <td>{registration.couponId?.couponCode || registration.couponCode || "—"}</td>
+                      <td><button type="button" className="manage-button" onClick={() => void openRegistrationDetails(registration._id)}>View</button></td>
                     </tr>
                   ))}
                 </tbody>
               </table>
-              {registrationRows.length === 0 && (
-                <div className="empty-state">
-                  No registered users match your search.
-                </div>
-              )}
+              {registrationLoading && <div className="empty-state" role="status">Loading registered users…</div>}
+              {!registrationLoading && !registrationError && registrationRows.length === 0 && <div className="empty-state">No registered users match your filters.</div>}
             </div>
+            {!registrationLoading && !registrationError && registrationPagination.total > 0 && (
+              <TablePagination
+                totalItems={registrationPagination.total}
+                page={registrationPage}
+                pageSize={registrationPagination.limit}
+                onPageChange={setRegistrationPage}
+                itemLabel="registrations"
+              />
+            )}
           </>
         )}
         {tab === "Coupons" && (

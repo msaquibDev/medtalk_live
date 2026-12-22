@@ -99,6 +99,7 @@ export function ConferenceTable({
                   <RowActions
                     label={row.name}
                     manageHref={`/conferences/${row.id}`}
+                    registeredUsersHref={`/conferences/${row.id}?tab=Registered%20users`}
                     onEdit={() => onEdit?.(row)}
                     onDelete={() => onDelete?.(row.id)}
                   />
