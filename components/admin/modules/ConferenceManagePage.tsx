@@ -102,14 +102,26 @@ function normalizeHall(value: unknown): Hall | null {
     typeof item.hallName !== "string" ||
     typeof item.streamLink !== "string" ||
     (item.status !== "Active" && item.status !== "Inactive")
-  ) return null;
-  return { id: item._id, name: item.hallName, link: item.streamLink, status: item.status };
+  )
+    return null;
+  return {
+    id: item._id,
+    name: item.hallName,
+    link: item.streamLink,
+    status: item.status,
+  };
 }
 
 async function readHallPayload(response: Response) {
-  const payload = await response.json().catch(() => null) as { message?: unknown } | null;
+  const payload = (await response.json().catch(() => null)) as {
+    message?: unknown;
+  } | null;
   if (!response.ok) {
-    throw new Error(typeof payload?.message === "string" ? payload.message : "The hall request could not be completed.");
+    throw new Error(
+      typeof payload?.message === "string"
+        ? payload.message
+        : "The hall request could not be completed.",
+    );
   }
   return payload;
 }
@@ -158,7 +170,9 @@ export function ConferenceManagePage() {
     };
   }, [id]);
   const [tab, setTab] = useState(
-    searchParams.get("tab") === "Registered users" ? "Registered users" : tabs[0],
+    searchParams.get("tab") === "Registered users"
+      ? "Registered users"
+      : tabs[0],
   );
   const [hallRows, setHallRows] = useState<Hall[]>([]);
   const [hallPagination, setHallPagination] = useState(emptyHallPagination);
@@ -179,13 +193,20 @@ export function ConferenceManagePage() {
   const [hallDetailsError, setHallDetailsError] = useState("");
   const [userSearch, setUserSearch] = useState("");
   const [userFilter, setUserFilter] = useState("All statuses");
-  const [registrationRows, setRegistrationRows] = useState<ConferenceRegistration[]>([]);
-  const [registrationPagination, setRegistrationPagination] = useState(emptyRegistrationPagination);
+  const [registrationRows, setRegistrationRows] = useState<
+    ConferenceRegistration[]
+  >([]);
+  console.log("registrationRows", registrationRows);
+  const [registrationPagination, setRegistrationPagination] = useState(
+    emptyRegistrationPagination,
+  );
   const [registrationPage, setRegistrationPage] = useState(1);
   const [registrationLoading, setRegistrationLoading] = useState(false);
   const [registrationError, setRegistrationError] = useState("");
-  const [registrationDetails, setRegistrationDetails] = useState<ConferenceRegistration | null>(null);
-  const [registrationDetailsLoading, setRegistrationDetailsLoading] = useState(false);
+  const [registrationDetails, setRegistrationDetails] =
+    useState<ConferenceRegistration | null>(null);
+  const [registrationDetailsLoading, setRegistrationDetailsLoading] =
+    useState(false);
   const [registrationDetailsError, setRegistrationDetailsError] = useState("");
   const [questions, setQuestions] = useState([
     ["When should patients begin screening?", "Dr. Ananya Bose", "2 min ago"],
@@ -203,16 +224,25 @@ export function ConferenceManagePage() {
       limit: String(emptyRegistrationPagination.limit),
     });
     if (userSearch.trim()) params.set("search", userSearch.trim());
-    if (userFilter !== "All statuses") params.set("registrationStatus", userFilter);
+    if (userFilter !== "All statuses")
+      params.set("registrationStatus", userFilter);
     try {
-      const response = await fetch(`/api/admin/conference-registrations?${params.toString()}`, { cache: "no-store" });
-      const payload = await response.json().catch(() => null) as {
+      const response = await fetch(
+        `/api/admin/conference-registrations?${params.toString()}`,
+        { cache: "no-store" },
+      );
+      const payload = (await response.json().catch(() => null)) as {
         success?: boolean;
         message?: string;
         data?: unknown;
         pagination?: RegistrationPagination;
       } | null;
-      if (!response.ok || payload?.success !== true || !Array.isArray(payload.data) || !payload.pagination) {
+      if (
+        !response.ok ||
+        payload?.success !== true ||
+        !Array.isArray(payload.data) ||
+        !payload.pagination
+      ) {
         throw new Error(payload?.message || "Could not load registered users.");
       }
       setRegistrationRows(payload.data as ConferenceRegistration[]);
@@ -220,7 +250,11 @@ export function ConferenceManagePage() {
     } catch (error) {
       setRegistrationRows([]);
       setRegistrationPagination(emptyRegistrationPagination);
-      setRegistrationError(error instanceof Error ? error.message : "Could not load registered users.");
+      setRegistrationError(
+        error instanceof Error
+          ? error.message
+          : "Could not load registered users.",
+      );
     } finally {
       setRegistrationLoading(false);
     }
@@ -228,7 +262,9 @@ export function ConferenceManagePage() {
 
   useEffect(() => {
     if (tab !== "Registered users") return;
-    const timer = window.setTimeout(() => { void refreshRegistrations(); }, 0);
+    const timer = window.setTimeout(() => {
+      void refreshRegistrations();
+    }, 0);
     return () => window.clearTimeout(timer);
   }, [refreshRegistrations, tab]);
 
@@ -237,18 +273,27 @@ export function ConferenceManagePage() {
     setRegistrationDetailsError("");
     setRegistrationDetails(null);
     try {
-      const response = await fetch(`/api/admin/conference-registrations/${encodeURIComponent(registrationId)}`, { cache: "no-store" });
-      const payload = await response.json().catch(() => null) as {
+      const response = await fetch(
+        `/api/admin/conference-registrations/${encodeURIComponent(registrationId)}`,
+        { cache: "no-store" },
+      );
+      const payload = (await response.json().catch(() => null)) as {
         success?: boolean;
         message?: string;
         data?: ConferenceRegistration;
       } | null;
       if (!response.ok || payload?.success !== true || !payload.data) {
-        throw new Error(payload?.message || "Could not load registration details.");
+        throw new Error(
+          payload?.message || "Could not load registration details.",
+        );
       }
       setRegistrationDetails(payload.data);
     } catch (error) {
-      setRegistrationDetailsError(error instanceof Error ? error.message : "Could not load registration details.");
+      setRegistrationDetailsError(
+        error instanceof Error
+          ? error.message
+          : "Could not load registration details.",
+      );
     } finally {
       setRegistrationDetailsLoading(false);
     }
@@ -259,35 +304,68 @@ export function ConferenceManagePage() {
       setHallLoading(true);
       setHallError("");
     });
-    const path = hallView === "active-all" ? "/active/all" : hallView === "active" ? "/active" : "";
+    const path =
+      hallView === "active-all"
+        ? "/active/all"
+        : hallView === "active"
+          ? "/active"
+          : "";
     const params = new URLSearchParams({ sortBy: "createdAt", order: "desc" });
     if (hallView !== "active-all") {
       params.set("page", String(hallPage));
       params.set("limit", String(emptyHallPagination.limit));
     }
     if (hallSearch.trim()) params.set("search", hallSearch.trim());
-    if (hallView === "all" && hallFilter !== "All statuses") params.set("status", hallFilter);
+    if (hallView === "all" && hallFilter !== "All statuses")
+      params.set("status", hallFilter);
     try {
-      const response = await fetch(`/api/admin/conferences/${encodeURIComponent(id)}/halls${path}?${params}`, { cache: "no-store" });
-      const payload = await readHallPayload(response) as { data?: unknown; pagination?: HallPagination } | null;
-      if (!payload || !Array.isArray(payload.data)) throw new Error("The hall list did not match the documented response schema.");
+      const response = await fetch(
+        `/api/admin/conferences/${encodeURIComponent(id)}/halls${path}?${params}`,
+        { cache: "no-store" },
+      );
+      const payload = (await readHallPayload(response)) as {
+        data?: unknown;
+        pagination?: HallPagination;
+      } | null;
+      if (!payload || !Array.isArray(payload.data))
+        throw new Error(
+          "The hall list did not match the documented response schema.",
+        );
       const rows = payload.data.map(normalizeHall);
-      if (rows.some((hall) => hall === null)) throw new Error("A hall did not match the documented response schema.");
-      if (hallView !== "active-all" && (!payload.pagination || typeof payload.pagination.total !== "number" || typeof payload.pagination.limit !== "number")) {
-        throw new Error("The hall pagination response did not match the documented schema.");
+      if (rows.some((hall) => hall === null))
+        throw new Error("A hall did not match the documented response schema.");
+      if (
+        hallView !== "active-all" &&
+        (!payload.pagination ||
+          typeof payload.pagination.total !== "number" ||
+          typeof payload.pagination.limit !== "number")
+      ) {
+        throw new Error(
+          "The hall pagination response did not match the documented schema.",
+        );
       }
       setHallRows(rows as Hall[]);
-      setHallPagination(payload.pagination || { ...emptyHallPagination, total: rows.length, limit: Math.max(rows.length, 1) });
+      setHallPagination(
+        payload.pagination || {
+          ...emptyHallPagination,
+          total: rows.length,
+          limit: Math.max(rows.length, 1),
+        },
+      );
     } catch (error) {
       setHallRows([]);
-      setHallError(error instanceof Error ? error.message : "Could not load halls.");
+      setHallError(
+        error instanceof Error ? error.message : "Could not load halls.",
+      );
     } finally {
       setHallLoading(false);
     }
   }, [id, hallPage, hallSearch, hallFilter, hallView]);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => { void refreshHalls(); }, 0);
+    const timer = window.setTimeout(() => {
+      void refreshHalls();
+    }, 0);
     return () => window.clearTimeout(timer);
   }, [refreshHalls]);
   useEffect(() => {
@@ -300,18 +378,32 @@ export function ConferenceManagePage() {
     setHallSaving(true);
     setHallFormError("");
     try {
-      const body = { hallName: value.name, streamLink: value.link, status: value.status };
+      const body = {
+        hallName: value.name,
+        streamLink: value.link,
+        status: value.status,
+      };
       const response = await fetch(
         `/api/admin/conferences/${encodeURIComponent(id)}/halls${editingHall ? `/${encodeURIComponent(editingHall.id)}` : ""}`,
-        { method: editingHall ? "PUT" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) },
+        {
+          method: editingHall ? "PUT" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        },
       );
       await readHallPayload(response);
       setHallFormOpen(false);
       setEditingHall(undefined);
-      setHallNotice(editingHall ? "Hall updated successfully." : "Hall created successfully.");
+      setHallNotice(
+        editingHall
+          ? "Hall updated successfully."
+          : "Hall created successfully.",
+      );
       await refreshHalls();
     } catch (error) {
-      setHallFormError(error instanceof Error ? error.message : "Could not save the hall.");
+      setHallFormError(
+        error instanceof Error ? error.message : "Could not save the hall.",
+      );
     } finally {
       setHallSaving(false);
     }
@@ -320,13 +412,19 @@ export function ConferenceManagePage() {
   async function deleteHall(hallId: string) {
     setHallError("");
     try {
-      const response = await fetch(`/api/admin/conferences/${encodeURIComponent(id)}/halls/${encodeURIComponent(hallId)}`, { method: "DELETE" });
+      const response = await fetch(
+        `/api/admin/conferences/${encodeURIComponent(id)}/halls/${encodeURIComponent(hallId)}`,
+        { method: "DELETE" },
+      );
       await readHallPayload(response);
       setHallNotice("Hall deleted successfully.");
-      if (hallRows.length === 1 && hallPage > 1 && hallView !== "active-all") setHallPage((current) => current - 1);
+      if (hallRows.length === 1 && hallPage > 1 && hallView !== "active-all")
+        setHallPage((current) => current - 1);
       else await refreshHalls();
     } catch (error) {
-      setHallError(error instanceof Error ? error.message : "Could not delete the hall.");
+      setHallError(
+        error instanceof Error ? error.message : "Could not delete the hall.",
+      );
     }
   }
 
@@ -336,13 +434,23 @@ export function ConferenceManagePage() {
     setHallDetailsLoading(true);
     setHallDetailsError("");
     try {
-      const response = await fetch(`/api/admin/conferences/${encodeURIComponent(id)}/halls/${encodeURIComponent(hallId)}`, { cache: "no-store" });
-      const payload = await readHallPayload(response) as { data?: unknown } | null;
+      const response = await fetch(
+        `/api/admin/conferences/${encodeURIComponent(id)}/halls/${encodeURIComponent(hallId)}`,
+        { cache: "no-store" },
+      );
+      const payload = (await readHallPayload(response)) as {
+        data?: unknown;
+      } | null;
       const hall = normalizeHall(payload?.data);
-      if (!hall) throw new Error("The hall details did not match the documented response schema.");
+      if (!hall)
+        throw new Error(
+          "The hall details did not match the documented response schema.",
+        );
       setHallDetails(hall);
     } catch (error) {
-      setHallDetailsError(error instanceof Error ? error.message : "Could not load hall details.");
+      setHallDetailsError(
+        error instanceof Error ? error.message : "Could not load hall details.",
+      );
     } finally {
       setHallDetailsLoading(false);
     }
@@ -351,7 +459,20 @@ export function ConferenceManagePage() {
     downloadCsv(
       `meditalk-${conference?.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-registrations.csv`,
       [
-        ["Registration number", "Full name", "Email", "Mobile", "Affiliation", "Conference type", "Registration status", "Payment status", "Amount", "Payment method", "Coupon", "Registered at"],
+        [
+          "Registration number",
+          "Full name",
+          "Email",
+          "Mobile",
+          "Affiliation",
+          "Conference type",
+          "Registration status",
+          "Payment status",
+          "Amount",
+          "Payment method",
+          "Coupon",
+          "Registered at",
+        ],
         ...registrationRows.map((registration) => [
           registration.registrationNumber || "",
           registration.userId?.fullName || "",
@@ -452,7 +573,10 @@ export function ConferenceManagePage() {
             <div className="table-toolbar hall-toolbar">
               <SearchField
                 value={hallSearch}
-                onChange={(value) => { setHallSearch(value); setHallPage(1); }}
+                onChange={(value) => {
+                  setHallSearch(value);
+                  setHallPage(1);
+                }}
                 placeholder="Search halls..."
               />
               <div className="table-toolbar-actions">
@@ -461,7 +585,10 @@ export function ConferenceManagePage() {
                   ariaLabel="Hall view"
                   className="table-filter-select"
                   value={hallView}
-                  onValueChange={(value) => { setHallView(value as HallView); setHallPage(1); }}
+                  onValueChange={(value) => {
+                    setHallView(value as HallView);
+                    setHallPage(1);
+                  }}
                   options={[
                     { value: "all", label: "All halls" },
                     { value: "active", label: "Active halls" },
@@ -474,13 +601,22 @@ export function ConferenceManagePage() {
                     ariaLabel="Hall status filter"
                     className="table-filter-select"
                     value={hallFilter}
-                    onValueChange={(value) => { setHallFilter(value); setHallPage(1); }}
-                    options={["All statuses", "Active", "Inactive"].map((value) => ({ value, label: value }))}
+                    onValueChange={(value) => {
+                      setHallFilter(value);
+                      setHallPage(1);
+                    }}
+                    options={["All statuses", "Active", "Inactive"].map(
+                      (value) => ({ value, label: value }),
+                    )}
                   />
                 )}
               </div>
             </div>
-            {hallError && <p className="form-error hall-error" role="alert">{hallError}</p>}
+            {hallError && (
+              <p className="form-error hall-error" role="alert">
+                {hallError}
+              </p>
+            )}
             <div className="table-scroll">
               <table>
                 <thead>
@@ -532,20 +668,27 @@ export function ConferenceManagePage() {
                   ))}
                 </tbody>
               </table>
-              {hallLoading && <div className="empty-state" role="status">Loading halls…</div>}
+              {hallLoading && (
+                <div className="empty-state" role="status">
+                  Loading halls…
+                </div>
+              )}
               {!hallLoading && !hallError && hallList.length === 0 && (
                 <div className="empty-state">No halls match your search.</div>
               )}
             </div>
-            {!hallLoading && !hallError && hallView !== "active-all" && hallPagination.total > 0 && (
-              <TablePagination
-                totalItems={hallPagination.total}
-                page={hallPage}
-                pageSize={hallPagination.limit}
-                onPageChange={setHallPage}
-                itemLabel="halls"
-              />
-            )}
+            {!hallLoading &&
+              !hallError &&
+              hallView !== "active-all" &&
+              hallPagination.total > 0 && (
+                <TablePagination
+                  totalItems={hallPagination.total}
+                  page={hallPage}
+                  pageSize={hallPagination.limit}
+                  onPageChange={setHallPage}
+                  itemLabel="halls"
+                />
+              )}
           </>
         )}
         {tab === "Live Q&A" && (
@@ -588,46 +731,155 @@ export function ConferenceManagePage() {
                 setUserFilter(value);
                 setRegistrationPage(1);
               }}
-              filterOptions={["All statuses", "PendingPayment", "Confirmed", "PaymentFailed", "Cancelled"].map((value) => ({
+              filterOptions={[
+                "All statuses",
+                "PendingPayment",
+                "Confirmed",
+                "PaymentFailed",
+                "Cancelled",
+              ].map((value) => ({
                 label: value,
                 value,
               }))}
               onExport={exportUsers}
             />
-            {(registrationDetailsLoading || registrationDetailsError || registrationDetails) && (
+            {(registrationDetailsLoading ||
+              registrationDetailsError ||
+              registrationDetails) && (
               <div className="panel" style={{ marginBottom: 16 }}>
                 <div className="manage-panel-head">
-                  <div><h2>Registration details</h2></div>
-                  <button type="button" className="secondary small" onClick={() => setRegistrationDetails(null)}>Close</button>
+                  <div>
+                    <h2>Registration details</h2>
+                  </div>
+                  <button
+                    type="button"
+                    className="secondary small"
+                    onClick={() => setRegistrationDetails(null)}
+                  >
+                    Close
+                  </button>
                 </div>
-                {registrationDetailsLoading && <div className="empty-state">Loading registration details…</div>}
-                {registrationDetailsError && <p className="form-error" role="alert">{registrationDetailsError}</p>}
+                {registrationDetailsLoading && (
+                  <div className="empty-state">
+                    Loading registration details…
+                  </div>
+                )}
+                {registrationDetailsError && (
+                  <p className="form-error" role="alert">
+                    {registrationDetailsError}
+                  </p>
+                )}
                 {registrationDetails && (
                   <div className="detail-grid">
-                    <p><strong>Registration number</strong><br />{registrationDetails.registrationNumber || "—"}</p>
-                    <p><strong>Member</strong><br />{registrationDetails.userId?.fullName || "—"}</p>
-                    <p><strong>Email</strong><br />{registrationDetails.userId?.email || "—"}</p>
-                    <p><strong>Mobile</strong><br />{registrationDetails.userId?.mobile || "—"}</p>
-                    <p><strong>Affiliation</strong><br />{registrationDetails.userId?.affiliation || "—"}</p>
-                    <p><strong>Conference</strong><br />{registrationDetails.conferenceId?.conferenceName || conference?.name || "—"}</p>
-                    <p><strong>Registration status</strong><br />{registrationDetails.registrationStatus || "—"}</p>
-                    <p><strong>Payment status</strong><br />{registrationDetails.paymentStatus || "—"}</p>
-                    <p><strong>Amount</strong><br />{registrationDetails.amount ?? "—"} {registrationDetails.currency || ""}</p>
-                    <p><strong>Payment gateway</strong><br />{registrationDetails.paymentGateway || "—"}</p>
-                    <p><strong>Cashfree order ID</strong><br />{registrationDetails.cashfreeOrderId || "—"}</p>
-                    <p><strong>Cashfree payment ID</strong><br />{registrationDetails.cashfreePaymentId || "—"}</p>
-                    <p><strong>Payment method</strong><br />{registrationDetails.paymentMethod || "—"}</p>
-                    <p><strong>Coupon</strong><br />{registrationDetails.couponId?.couponCode || registrationDetails.couponCode || "—"}</p>
-                    <p><strong>Registered</strong><br />{displayDate(registrationDetails.createdAt)}</p>
-                    <p><strong>Paid</strong><br />{displayDate(registrationDetails.paidAt)}</p>
-                    <p><strong>Confirmed</strong><br />{displayDate(registrationDetails.confirmedAt)}</p>
-                    <p><strong>Cancelled</strong><br />{displayDate(registrationDetails.cancelledAt)}</p>
-                    <p><strong>Admin remarks</strong><br />{registrationDetails.adminRemarks || "—"}</p>
+                    <p>
+                      <strong>Registration number</strong>
+                      <br />
+                      {registrationDetails.registrationNumber || "—"}
+                    </p>
+                    <p>
+                      <strong>Member</strong>
+                      <br />
+                      {registrationDetails.userId?.fullName || "—"}
+                    </p>
+                    <p>
+                      <strong>Email</strong>
+                      <br />
+                      {registrationDetails.userId?.email || "—"}
+                    </p>
+                    <p>
+                      <strong>Mobile</strong>
+                      <br />
+                      {registrationDetails.userId?.mobile || "—"}
+                    </p>
+                    <p>
+                      <strong>Affiliation</strong>
+                      <br />
+                      {registrationDetails.userId?.affiliation || "—"}
+                    </p>
+                    <p>
+                      <strong>Conference</strong>
+                      <br />
+                      {registrationDetails.conferenceId?.conferenceName ||
+                        conference?.name ||
+                        "—"}
+                    </p>
+                    <p>
+                      <strong>Registration status</strong>
+                      <br />
+                      {registrationDetails.registrationStatus || "—"}
+                    </p>
+                    <p>
+                      <strong>Payment status</strong>
+                      <br />
+                      {registrationDetails.paymentStatus || "—"}
+                    </p>
+                    <p>
+                      <strong>Amount</strong>
+                      <br />
+                      {registrationDetails.amount ?? "—"}{" "}
+                      {registrationDetails.currency || ""}
+                    </p>
+                    <p>
+                      <strong>Payment gateway</strong>
+                      <br />
+                      {registrationDetails.paymentGateway || "—"}
+                    </p>
+                    <p>
+                      <strong>Cashfree order ID</strong>
+                      <br />
+                      {registrationDetails.cashfreeOrderId || "—"}
+                    </p>
+                    <p>
+                      <strong>Cashfree payment ID</strong>
+                      <br />
+                      {registrationDetails.cashfreePaymentId || "—"}
+                    </p>
+                    <p>
+                      <strong>Payment method</strong>
+                      <br />
+                      {registrationDetails.paymentMethod || "—"}
+                    </p>
+                    <p>
+                      <strong>Registered</strong>
+                      <br />
+                      {displayDate(registrationDetails.createdAt)}
+                    </p>
+                    <p>
+                      <strong>Paid</strong>
+                      <br />
+                      {displayDate(registrationDetails.paidAt)}
+                    </p>
+                    <p>
+                      <strong>Confirmed</strong>
+                      <br />
+                      {displayDate(registrationDetails.confirmedAt)}
+                    </p>
+                    <p>
+                      <strong>Cancelled</strong>
+                      <br />
+                      {displayDate(registrationDetails.cancelledAt)}
+                    </p>
+                    <p>
+                      <strong>Admin remarks</strong>
+                      <br />
+                      {registrationDetails.adminRemarks || "—"}
+                    </p>
                   </div>
                 )}
               </div>
             )}
-            {registrationError && <p className="form-error" role="alert">{registrationError} <button className="text-button" type="button" onClick={() => void refreshRegistrations()}>Retry</button></p>}
+            {registrationError && (
+              <p className="form-error" role="alert">
+                {registrationError}{" "}
+                <button
+                  className="text-button"
+                  type="button"
+                  onClick={() => void refreshRegistrations()}
+                >
+                  Retry
+                </button>
+              </p>
+            )}
             <div className="table-scroll">
               <table>
                 <thead>
@@ -643,15 +895,15 @@ export function ConferenceManagePage() {
                     <th>PAYMENT STATUS</th>
                     <th>AMOUNT</th>
                     <th>PAYMENT METHOD</th>
-                    <th>COUPON</th>
-                    <th>ACTION</th>
                   </tr>
                 </thead>
                 <tbody>
                   {registrationRows.map((registration) => (
                     <tr key={registration._id}>
                       <td>{registration.registrationNumber || "—"}</td>
-                      <td><strong>{registration.userId?.fullName || "—"}</strong></td>
+                      <td>
+                        <strong>{registration.userId?.fullName || "—"}</strong>
+                      </td>
                       <td>{registration.userId?.email || "—"}</td>
                       <td>{registration.userId?.mobile || "—"}</td>
                       <td>{registration.userId?.affiliation || "—"}</td>
@@ -664,30 +916,46 @@ export function ConferenceManagePage() {
                         </span>
                       </td>
                       <td>{registration.paymentStatus || "—"}</td>
-                      <td>{registration.amount ?? "—"} {registration.currency || ""}</td>
+                      <td>
+                        {registration.amount ?? "—"}{" "}
+                        {registration.currency || ""}
+                      </td>
                       <td>{registration.paymentMethod || "—"}</td>
-                      <td>{registration.couponId?.couponCode || registration.couponCode || "—"}</td>
-                      <td><button type="button" className="manage-button" onClick={() => void openRegistrationDetails(registration._id)}>View</button></td>
                     </tr>
                   ))}
                 </tbody>
               </table>
-              {registrationLoading && <div className="empty-state" role="status">Loading registered users…</div>}
-              {!registrationLoading && !registrationError && registrationRows.length === 0 && <div className="empty-state">No registered users match your filters.</div>}
+              {registrationLoading && (
+                <div className="empty-state" role="status">
+                  Loading registered users…
+                </div>
+              )}
+              {!registrationLoading &&
+                !registrationError &&
+                registrationRows.length === 0 && (
+                  <div className="empty-state">
+                    No registered users match your filters.
+                  </div>
+                )}
             </div>
-            {!registrationLoading && !registrationError && registrationPagination.total > 0 && (
-              <TablePagination
-                totalItems={registrationPagination.total}
-                page={registrationPage}
-                pageSize={registrationPagination.limit}
-                onPageChange={setRegistrationPage}
-                itemLabel="registrations"
-              />
-            )}
+            {!registrationLoading &&
+              !registrationError &&
+              registrationPagination.total > 0 && (
+                <TablePagination
+                  totalItems={registrationPagination.total}
+                  page={registrationPage}
+                  pageSize={registrationPagination.limit}
+                  onPageChange={setRegistrationPage}
+                  itemLabel="registrations"
+                />
+              )}
           </>
         )}
         {tab === "Coupons" && (
-          <CouponManager conferenceId={String(conference.id)} conferenceName={conference.name} />
+          <CouponManager
+            conferenceId={String(conference.id)}
+            conferenceName={conference.name}
+          />
         )}
       </section>
       {hallFormOpen && (
@@ -710,7 +978,12 @@ export function ConferenceManagePage() {
           onClose={() => setHallDetailsOpen(false)}
         />
       )}
-      {hallNotice && <div className="toast" role="status"><Check size={15} /><span>{hallNotice}</span></div>}
+      {hallNotice && (
+        <div className="toast" role="status">
+          <Check size={15} />
+          <span>{hallNotice}</span>
+        </div>
+      )}
     </>
   );
 }
