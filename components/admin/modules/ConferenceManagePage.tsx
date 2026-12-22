@@ -243,7 +243,9 @@ export function ConferenceManagePage() {
     useState(false);
   const [registrationDetailsError, setRegistrationDetailsError] = useState("");
   const [questions, setQuestions] = useState<PublicQuestion[]>([]);
-  const [questionPagination, setQuestionPagination] = useState(emptyQuestionPagination);
+  const [questionPagination, setQuestionPagination] = useState(
+    emptyQuestionPagination,
+  );
   const [questionPage, setQuestionPage] = useState(1);
   const [questionSearch, setQuestionSearch] = useState("");
   const [questionHall, setQuestionHall] = useState("All halls");
@@ -438,13 +440,18 @@ export function ConferenceManagePage() {
         `/api/admin/questions/conferences/slug/${encodeURIComponent(slug)}${path}?${params.toString()}`,
         { cache: "no-store" },
       );
-      const payload = await response.json().catch(() => null) as {
+      const payload = (await response.json().catch(() => null)) as {
         success?: boolean;
         message?: string;
         data?: unknown;
         pagination?: QuestionPagination;
       } | null;
-      if (!response.ok || payload?.success !== true || !Array.isArray(payload.data) || !payload.pagination) {
+      if (
+        !response.ok ||
+        payload?.success !== true ||
+        !Array.isArray(payload.data) ||
+        !payload.pagination
+      ) {
         throw new Error(payload?.message || "Could not load live questions.");
       }
       setQuestions(payload.data as PublicQuestion[]);
@@ -452,15 +459,29 @@ export function ConferenceManagePage() {
     } catch (error) {
       setQuestions([]);
       setQuestionPagination(emptyQuestionPagination);
-      setQuestionsError(error instanceof Error ? error.message : "Could not load live questions.");
+      setQuestionsError(
+        error instanceof Error
+          ? error.message
+          : "Could not load live questions.",
+      );
     } finally {
       setQuestionsLoading(false);
     }
-  }, [slug, questionPage, questionSearch, questionHall, questionSortBy, questionOrder, hallRows]);
+  }, [
+    slug,
+    questionPage,
+    questionSearch,
+    questionHall,
+    questionSortBy,
+    questionOrder,
+    hallRows,
+  ]);
 
   useEffect(() => {
     if (tab !== "Live Q&A") return;
-    const timer = window.setTimeout(() => { void refreshQuestions(); }, 0);
+    const timer = window.setTimeout(() => {
+      void refreshQuestions();
+    }, 0);
     return () => window.clearTimeout(timer);
   }, [refreshQuestions, tab]);
 
@@ -842,7 +863,10 @@ export function ConferenceManagePage() {
                     { label: "All halls", value: "All halls" },
                     ...hallRows
                       .filter((hall) => Boolean(hall.slug))
-                      .map((hall) => ({ label: hall.name, value: hall.slug as string })),
+                      .map((hall) => ({
+                        label: hall.name,
+                        value: hall.slug as string,
+                      })),
                   ]}
                 />
                 <SelectField
@@ -870,7 +894,11 @@ export function ConferenceManagePage() {
             {questionsError && (
               <p className="form-error" role="alert">
                 {questionsError}{" "}
-                <button className="text-button" type="button" onClick={() => void refreshQuestions()}>
+                <button
+                  className="text-button"
+                  type="button"
+                  onClick={() => void refreshQuestions()}
+                >
                   Retry
                 </button>
               </p>
@@ -888,7 +916,9 @@ export function ConferenceManagePage() {
                 <tbody>
                   {questions.map((question) => (
                     <tr key={question._id}>
-                      <td><strong>{question.userId?.fullName || "—"}</strong></td>
+                      <td>
+                        <strong>{question.userId?.fullName || "—"}</strong>
+                      </td>
                       <td>{question.question || "—"}</td>
                       <td>{question.hallId?.hallName || "—"}</td>
                       <td>{displayDate(question.createdAt)}</td>
@@ -896,20 +926,28 @@ export function ConferenceManagePage() {
                   ))}
                 </tbody>
               </table>
-              {questionsLoading && <div className="empty-state" role="status">Loading questions…</div>}
-              {!questionsLoading && !questionsError && questions.length === 0 && (
-                <div className="empty-state">No public questions found.</div>
+              {questionsLoading && (
+                <div className="empty-state" role="status">
+                  Loading questions…
+                </div>
               )}
+              {!questionsLoading &&
+                !questionsError &&
+                questions.length === 0 && (
+                  <div className="empty-state">No public questions found.</div>
+                )}
             </div>
-            {!questionsLoading && !questionsError && questionPagination.total > 0 && (
-              <TablePagination
-                totalItems={questionPagination.total}
-                page={questionPage}
-                pageSize={questionPagination.limit}
-                onPageChange={setQuestionPage}
-                itemLabel="questions"
-              />
-            )}
+            {!questionsLoading &&
+              !questionsError &&
+              questionPagination.total > 0 && (
+                <TablePagination
+                  totalItems={questionPagination.total}
+                  page={questionPage}
+                  pageSize={questionPagination.limit}
+                  onPageChange={setQuestionPage}
+                  itemLabel="questions"
+                />
+              )}
           </>
         )}
         {tab === "Registered users" && (
@@ -1090,7 +1128,6 @@ export function ConferenceManagePage() {
                     <th>PAYMENT STATUS</th>
                     <th>AMOUNT</th>
                     <th>PAYMENT METHOD</th>
-                    <th>ACTION</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1117,17 +1154,6 @@ export function ConferenceManagePage() {
                         {registration.currency || ""}
                       </td>
                       <td>{registration.paymentMethod || "—"}</td>
-                      <td>
-                        <button
-                          type="button"
-                          className="manage-button"
-                          onClick={() =>
-                            void openRegistrationDetails(registration._id)
-                          }
-                        >
-                          View
-                        </button>
-                      </td>
                     </tr>
                   ))}
                 </tbody>
