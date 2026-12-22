@@ -32,7 +32,7 @@ const demoVideos: FacultyVideo[] = [
 ];
 
 export function FacultyManagePage() {
-  const { id } = useParams<{ id: string }>();
+  const { slug } = useParams<{ slug: string }>();
   const router = useRouter();
   const { specialities, users } = useAdminData();
   const [member, setMember] = useState<Faculty | undefined>();
@@ -49,7 +49,7 @@ export function FacultyManagePage() {
 
   useEffect(() => {
     let active = true;
-    fetch(`/api/admin/faculties/${encodeURIComponent(id)}`, { cache: "no-store" })
+    fetch(`/api/admin/faculties/${encodeURIComponent(slug)}`, { cache: "no-store" })
       .then(async (response) => {
         const payload = await response.json().catch(() => ({})) as {
           success?: boolean;
@@ -64,7 +64,7 @@ export function FacultyManagePage() {
       .then((facultyMember) => {
         if (!active) return;
         setMember(facultyMember);
-        setLoadedId(id);
+        setLoadedId(slug);
         setFacultyError("");
       })
       .catch((loadError: unknown) => {
@@ -75,7 +75,7 @@ export function FacultyManagePage() {
         if (active) setFacultyLoading(false);
       });
     return () => { active = false; };
-  }, [id]);
+  }, [slug]);
   const registrationRows = useMemo(
     () =>
       users
@@ -124,9 +124,9 @@ export function FacultyManagePage() {
     );
   }
 
-  if (facultyLoading && loadedId !== id)
+  if (facultyLoading && loadedId !== slug)
     return <div className="empty-state" role="status">Loading faculty details…</div>;
-  if (!member || loadedId !== id)
+  if (!member || loadedId !== slug)
     return (
       <div className="empty-route">
         <h1>{facultyError || "Faculty member not found"}</h1>

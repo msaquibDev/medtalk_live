@@ -32,6 +32,7 @@ export function normalizeConference(value: unknown): Conference | null {
   const amount = typeof item.amount === "number" ? `INR ${item.amount.toLocaleString("en-IN")}` : "Free";
   return {
     id: item._id,
+    ...(typeof item.slug === "string" ? { slug: item.slug } : {}),
     name: item.conferenceName,
     start: dateLabel(item.startDateTime),
     end: typeof item.endDateTime === "string" ? dateLabel(item.endDateTime) : undefined,

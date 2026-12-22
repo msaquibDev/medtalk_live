@@ -51,7 +51,7 @@ export function FacultyTable({
               <td className="action-cell">
                 <RowActions
                   label={row.name}
-                  manageHref={`/faculty/${row.id}`}
+                  manageHref={`/faculty/${row.slug || row.id}`}
                   manageLabel="Manage"
                   onEdit={() => onEdit(row)}
                   onDelete={() => onDelete(row.id)}

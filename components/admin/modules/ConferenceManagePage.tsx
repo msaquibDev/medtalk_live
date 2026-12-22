@@ -106,6 +106,7 @@ function normalizeHall(value: unknown): Hall | null {
     return null;
   return {
     id: item._id,
+    ...(typeof item.slug === "string" ? { slug: item.slug } : {}),
     name: item.hallName,
     link: item.streamLink,
     status: item.status,
@@ -127,7 +128,7 @@ async function readHallPayload(response: Response) {
 }
 
 export function ConferenceManagePage() {
-  const { id } = useParams<{ id: string }>();
+  const { slug } = useParams<{ slug: string }>();
   const router = useRouter();
   const searchParams = useSearchParams();
   const [conference, setConference] = useState<Conference | null>(null);
@@ -135,7 +136,7 @@ export function ConferenceManagePage() {
   const [conferenceError, setConferenceError] = useState("");
   useEffect(() => {
     let active = true;
-    fetch(`/api/admin/conferences/${encodeURIComponent(id)}`, {
+    fetch(`/api/admin/conferences/slug/${encodeURIComponent(slug)}`, {
       cache: "no-store",
     })
       .then(async (response) => {
@@ -168,7 +169,7 @@ export function ConferenceManagePage() {
     return () => {
       active = false;
     };
-  }, [id]);
+  }, [slug]);
   const [tab, setTab] = useState(
     searchParams.get("tab") === "Registered users"
       ? "Registered users"
@@ -219,7 +220,7 @@ export function ConferenceManagePage() {
     setRegistrationLoading(true);
     setRegistrationError("");
     const params = new URLSearchParams({
-      conferenceId: id,
+      conferenceId: String(conference?.id || ""),
       page: String(registrationPage),
       limit: String(emptyRegistrationPagination.limit),
     });
@@ -258,7 +259,7 @@ export function ConferenceManagePage() {
     } finally {
       setRegistrationLoading(false);
     }
-  }, [id, registrationPage, userFilter, userSearch]);
+  }, [conference, registrationPage, userFilter, userSearch]);
 
   useEffect(() => {
     if (tab !== "Registered users") return;
@@ -320,7 +321,7 @@ export function ConferenceManagePage() {
       params.set("status", hallFilter);
     try {
       const response = await fetch(
-        `/api/admin/conferences/${encodeURIComponent(id)}/halls${path}?${params}`,
+        `/api/admin/conferences/${encodeURIComponent(String(conference?.id || ""))}/halls${path}?${params}`,
         { cache: "no-store" },
       );
       const payload = (await readHallPayload(response)) as {
@@ -360,7 +361,7 @@ export function ConferenceManagePage() {
     } finally {
       setHallLoading(false);
     }
-  }, [id, hallPage, hallSearch, hallFilter, hallView]);
+  }, [conference, hallPage, hallSearch, hallFilter, hallView]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -384,7 +385,7 @@ export function ConferenceManagePage() {
         status: value.status,
       };
       const response = await fetch(
-        `/api/admin/conferences/${encodeURIComponent(id)}/halls${editingHall ? `/${encodeURIComponent(editingHall.id)}` : ""}`,
+        `/api/admin/conferences/${encodeURIComponent(String(conference?.id || ""))}/halls${editingHall ? `/slug/${encodeURIComponent(editingHall.slug || editingHall.id)}` : ""}`,
         {
           method: editingHall ? "PUT" : "POST",
           headers: { "Content-Type": "application/json" },
@@ -413,7 +414,7 @@ export function ConferenceManagePage() {
     setHallError("");
     try {
       const response = await fetch(
-        `/api/admin/conferences/${encodeURIComponent(id)}/halls/${encodeURIComponent(hallId)}`,
+        `/api/admin/conferences/${encodeURIComponent(String(conference?.id || ""))}/halls/slug/${encodeURIComponent(hallId)}`,
         { method: "DELETE" },
       );
       await readHallPayload(response);
@@ -435,7 +436,7 @@ export function ConferenceManagePage() {
     setHallDetailsError("");
     try {
       const response = await fetch(
-        `/api/admin/conferences/${encodeURIComponent(id)}/halls/${encodeURIComponent(hallId)}`,
+        `/api/admin/conferences/${encodeURIComponent(String(conference?.id || ""))}/halls/slug/${encodeURIComponent(hallId)}`,
         { cache: "no-store" },
       );
       const payload = (await readHallPayload(response)) as {
@@ -654,13 +655,15 @@ export function ConferenceManagePage() {
                       <td className="action-cell">
                         <RowActions
                           label={hall.name}
-                          onView={() => void openHallDetails(hall.id)}
+                          onView={() =>
+                            void openHallDetails(hall.slug || hall.id)
+                          }
                           onEdit={() => {
                             setEditingHall(hall);
                             setHallFormError("");
                             setHallFormOpen(true);
                           }}
-                          onDelete={() => void deleteHall(hall.id)}
+                          onDelete={() => void deleteHall(hall.slug || hall.id)}
                           deleteDescription="This hall and its streaming link will be removed from this conference."
                         />
                       </td>
@@ -884,8 +887,8 @@ export function ConferenceManagePage() {
               <table>
                 <thead>
                   <tr>
-                    <th>REGISTRATION NUMBER</th>
                     <th>FULL NAME</th>
+                    <th>REGISTRATION NUMBER</th>
                     <th>EMAIL ADDRESS</th>
                     <th>MOBILE</th>
                     <th>AFFILIATION</th>
@@ -900,10 +903,10 @@ export function ConferenceManagePage() {
                 <tbody>
                   {registrationRows.map((registration) => (
                     <tr key={registration._id}>
-                      <td>{registration.registrationNumber || "—"}</td>
                       <td>
                         <strong>{registration.userId?.fullName || "—"}</strong>
                       </td>
+                      <td>{registration.registrationNumber || "—"}</td>
                       <td>{registration.userId?.email || "—"}</td>
                       <td>{registration.userId?.mobile || "—"}</td>
                       <td>{registration.userId?.affiliation || "—"}</td>

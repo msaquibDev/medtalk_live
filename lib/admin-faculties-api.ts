@@ -4,6 +4,7 @@ import { ACCESS_TOKEN_COOKIE, getApiBaseUrl } from "@/lib/admin-auth";
 
 export type ApiFaculty = {
   _id: string;
+  slug?: string;
   fullName: string;
   email: string;
   mobile: string;
@@ -60,6 +61,7 @@ export function normalizeFaculty(value: unknown): ApiFaculty | null {
 
   return {
     _id: item._id,
+    ...(typeof item.slug === "string" ? { slug: item.slug } : {}),
     fullName: item.fullName,
     email: item.email,
     mobile: item.mobile,
@@ -76,6 +78,7 @@ export function toFacultyView(item: ApiFaculty) {
     : undefined;
   return {
     id: item._id,
+    ...(item.slug ? { slug: item.slug } : {}),
     name: item.fullName,
     email: item.email,
     phone: item.mobile,

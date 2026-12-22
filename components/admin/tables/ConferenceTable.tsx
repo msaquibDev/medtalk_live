@@ -91,15 +91,15 @@ export function ConferenceTable({
                 {compact ? (
                   <Link
                     className="manage-button"
-                    href={`/conferences/${row.id}`}
+                    href={`/conferences/${row.slug || row.id}`}
                   >
                     Manage
                   </Link>
                 ) : (
                   <RowActions
                     label={row.name}
-                    manageHref={`/conferences/${row.id}`}
-                    registeredUsersHref={`/conferences/${row.id}?tab=Registered%20users`}
+                    manageHref={`/conferences/${row.slug || row.id}`}
+                    registeredUsersHref={`/conferences/${row.slug || row.id}?tab=Registered%20users`}
                     onEdit={() => onEdit?.(row)}
                     onDelete={() => onDelete?.(row.id)}
                   />

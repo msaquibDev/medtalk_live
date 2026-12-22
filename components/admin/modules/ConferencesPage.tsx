@@ -209,7 +209,7 @@ export function ConferencesPage() {
     try {
       const response = await fetch(
         editing
-          ? `/api/admin/conferences/${encodeURIComponent(String(editing.id))}`
+          ? `/api/admin/conferences/slug/${encodeURIComponent(String(editing.slug || editing.id))}`
           : "/api/admin/conferences",
         { method: editing ? "PUT" : "POST", body: form },
       );
@@ -242,7 +242,7 @@ export function ConferencesPage() {
     setNotice("");
     try {
       const response = await fetch(
-        `/api/admin/conferences/${encodeURIComponent(String(id))}`,
+        `/api/admin/conferences/slug/${encodeURIComponent(String(conferences.find((conference) => String(conference.id) === String(id))?.slug || id))}`,
         { method: "DELETE" },
       );
       const payload = await response.json().catch(() => null);

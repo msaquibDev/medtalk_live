@@ -1,5 +1,6 @@
 export type Conference = {
   id: string | number;
+  slug?: string;
   name: string;
   start: string;
   end?: string;
@@ -22,6 +23,7 @@ export type Conference = {
 
 export type Faculty = {
   id: string | number;
+  slug?: string;
   name: string;
   email: string;
   phone: string;

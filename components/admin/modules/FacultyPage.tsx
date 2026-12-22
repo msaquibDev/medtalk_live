@@ -70,7 +70,7 @@ export function FacultyPage() {
     try {
       const response = await fetch(
         editing
-          ? `/api/admin/faculties/${encodeURIComponent(String(editing.id))}`
+          ? `/api/admin/faculties/${encodeURIComponent(String(editing.slug || editing.id))}`
           : "/api/admin/faculties",
         {
           method: editing ? "PUT" : "POST",
@@ -105,8 +105,9 @@ export function FacultyPage() {
     setActionError("");
     setNotice("");
     try {
+      const member = faculty.find((item) => String(item.id) === String(id));
       const response = await fetch(
-        `/api/admin/faculties/${encodeURIComponent(String(id))}`,
+        `/api/admin/faculties/${encodeURIComponent(String(member?.slug || id))}`,
         { method: "DELETE" },
       );
       await readResult(response);

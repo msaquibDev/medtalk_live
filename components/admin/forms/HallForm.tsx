@@ -7,6 +7,7 @@ import { SelectField } from "@/components/admin/SelectField";
 
 export type Hall = {
   id: string;
+  slug?: string;
   name: string;
   link: string;
   status: "Active" | "Inactive";

@@ -10,15 +10,15 @@ import {
   toFacultyView,
 } from "@/lib/admin-faculties-api";
 
-type RouteContext = { params: Promise<{ id: string }> };
+type RouteContext = { params: Promise<{ slug: string }> };
 
 export async function GET(_request: Request, context: RouteContext) {
   const token = await getAdminToken();
   if (!token) return errorResponse("Please sign in again.", 401);
 
   try {
-    const { id } = await context.params;
-    const response = await fetch(getFacultiesUrl(`/${encodeURIComponent(id)}`), {
+    const { slug } = await context.params;
+    const response = await fetch(getFacultiesUrl(`/slug/${encodeURIComponent(slug)}`), {
       headers: { Authorization: `Bearer ${token}` },
       cache: "no-store",
     });
@@ -47,8 +47,8 @@ export async function PUT(request: Request, context: RouteContext) {
   }
 
   try {
-    const { id } = await context.params;
-    const response = await fetch(getFacultiesUrl(`/${encodeURIComponent(id)}`), {
+    const { slug } = await context.params;
+    const response = await fetch(getFacultiesUrl(`/slug/${encodeURIComponent(slug)}`), {
       method: "PUT",
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -71,8 +71,8 @@ export async function DELETE(_request: Request, context: RouteContext) {
   if (!token) return errorResponse("Please sign in again.", 401);
 
   try {
-    const { id } = await context.params;
-    const response = await fetch(getFacultiesUrl(`/${encodeURIComponent(id)}`), {
+    const { slug } = await context.params;
+    const response = await fetch(getFacultiesUrl(`/slug/${encodeURIComponent(slug)}`), {
       method: "DELETE",
       headers: { Authorization: `Bearer ${token}` },
       cache: "no-store",
