@@ -68,6 +68,10 @@ export function UsersPage() {
 
   async function saveProfile(value: UserProfileFormValue) {
     if (!editing) return;
+    if (!editing.slug) {
+      setFormError("This user is missing an API slug and cannot be updated.");
+      return;
+    }
     const selectedSpeciality = specialities.find(
       (item) => item.name === value.speciality,
     );
@@ -86,7 +90,7 @@ export function UsersPage() {
     setNotice("");
     try {
       const response = await fetch(
-        `/api/admin/users/${encodeURIComponent(String(editing.id))}`,
+        `/api/admin/users/${encodeURIComponent(editing.slug)}`,
         {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
@@ -96,6 +100,7 @@ export function UsersPage() {
             mobile: value.mobile.replace(/\D/g, ""),
             affiliation: value.hospital.trim(),
             specialityId,
+            profileImage: editing.profileImage ?? null,
           }),
         },
       );

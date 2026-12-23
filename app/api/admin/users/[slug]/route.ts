@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { ACCESS_TOKEN_COOKIE } from "@/lib/admin-auth";
 import { errorResponse, forwardJsonResponse, getMessage, getUsersUrl, readJson } from "@/lib/admin-users-api";
 
-type RouteContext = { params: Promise<{ id: string }> };
+type RouteContext = { params: Promise<{ slug: string }> };
 
 export async function PATCH(request: Request, context: RouteContext) {
   const token = (await cookies()).get(ACCESS_TOKEN_COOKIE)?.value;
@@ -31,8 +31,8 @@ export async function PATCH(request: Request, context: RouteContext) {
   if (Object.keys(payload).length === 0) return errorResponse("Provide at least one profile field to update.", 400);
 
   try {
-    const { id } = await context.params;
-    const response = await fetch(getUsersUrl(`/users/${encodeURIComponent(id)}`), {
+    const { slug } = await context.params;
+    const response = await fetch(getUsersUrl(`/users/slug/${encodeURIComponent(slug)}`), {
       method: "PATCH",
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
       body: JSON.stringify(payload),

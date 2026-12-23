@@ -55,12 +55,26 @@ export function RegisteredUsersProvider({ children }: { children: ReactNode }) {
       if (!response.ok || payload.success !== true || !Array.isArray(payload.data) || !payload.pagination) {
         throw new Error(payload.message || "Could not load registered users.");
       }
-      const rows = payload.data.filter((value): value is RegisteredUser => {
-        if (!value || typeof value !== "object") return false;
-        const item = value as RegisteredUser;
-        return typeof item.id === "string" && typeof item.name === "string" && typeof item.email === "string" &&
-          typeof item.phoneCode === "string" && typeof item.mobile === "string" && typeof item.hospital === "string" &&
-          typeof item.speciality === "string" && typeof item.registeredAt === "string";
+      const rows = payload.data.map((value) => {
+        const item = value as Partial<RegisteredUser>;
+        return {
+          id: typeof item.id === "string" || typeof item.id === "number"
+            ? item.id
+            : "",
+          slug: typeof item.slug === "string" ? item.slug : undefined,
+          name: typeof item.name === "string" ? item.name : "—",
+          email: typeof item.email === "string" ? item.email : "",
+          phoneCode: typeof item.phoneCode === "string" ? item.phoneCode : "+91",
+          mobile: typeof item.mobile === "string" ? item.mobile : "",
+          hospital: typeof item.hospital === "string" ? item.hospital : "",
+          speciality: typeof item.speciality === "string" ? item.speciality : "",
+          registeredAt: typeof item.registeredAt === "string" ? item.registeredAt : "",
+          specialityId: typeof item.specialityId === "string" ? item.specialityId : undefined,
+          status: item.status === "pending" || item.status === "active" ? item.status : undefined,
+          profileImage: typeof item.profileImage === "string" || item.profileImage === null
+            ? item.profileImage
+            : undefined,
+        } satisfies RegisteredUser;
       });
       startTransition(() => {
         setUsers(rows);

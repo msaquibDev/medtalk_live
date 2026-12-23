@@ -42,6 +42,7 @@ export type Speciality = {
 
 export type RegisteredUser = {
   id: string | number;
+  slug?: string;
   name: string;
   email: string;
   phoneCode: string;

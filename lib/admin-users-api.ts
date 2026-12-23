@@ -5,13 +5,15 @@ import { splitPhoneNumber } from "@/components/admin/countryCallingCodes";
 
 export type ApiUser = {
   _id: string;
-  fullName: string;
-  email: string;
-  mobile: string;
-  affiliation: string;
+  slug?: string;
+  fullName?: string | null;
+  email?: string | null;
+  mobile?: string | null;
+  affiliation?: string | null;
   specialityId?: { _id?: string; specialityName?: string } | string | null;
   profileImage?: string | null;
   status?: "pending" | "active";
+  role?: string;
   createdAt?: string;
   updatedAt?: string;
 };
@@ -43,13 +45,18 @@ export function errorResponse(message: string, status: number) {
 export function normalizeUser(value: unknown) {
   if (!value || typeof value !== "object") return null;
   const item = value as Record<string, unknown>;
-  if (
-    typeof item._id !== "string" ||
-    typeof item.fullName !== "string" ||
-    typeof item.email !== "string" ||
-    typeof item.mobile !== "string" ||
-    typeof item.affiliation !== "string"
-  ) return null;
+  const rawId = item._id;
+  const id =
+    typeof rawId === "string"
+      ? rawId
+      : rawId && typeof rawId === "object" && typeof (rawId as Record<string, unknown>).$oid === "string"
+        ? (rawId as Record<string, string>).$oid
+        : typeof item.id === "string"
+          ? item.id
+          : typeof item.id === "number"
+            ? String(item.id)
+            : "";
+  if (!id) return null;
 
   let specialityId: ApiUser["specialityId"];
   let speciality = "";
@@ -63,21 +70,29 @@ export function normalizeUser(value: unknown) {
     if (typeof specialityData.specialityName === "string") speciality = specialityData.specialityName;
   } else specialityId = null;
 
-  const phone = splitPhoneNumber(item.mobile);
+  const mobileValue = typeof item.mobile === "string" ? item.mobile : "";
+  const phone = splitPhoneNumber(mobileValue);
   return {
-    id: item._id,
-    name: item.fullName,
-    email: item.email,
+    id,
+    ...(typeof item.slug === "string" ? { slug: item.slug } : {}),
+    name: typeof item.fullName === "string" && item.fullName.trim() ? item.fullName : "—",
+    email: typeof item.email === "string" ? item.email : "",
     phoneCode: phone.phoneCode,
     mobile: phone.mobile,
-    hospital: item.affiliation,
+    hospital: typeof item.affiliation === "string" ? item.affiliation : "",
     speciality,
     specialityId: typeof item.specialityId === "string"
       ? item.specialityId
       : specialityId && typeof specialityId === "object"
         ? specialityId._id || ""
         : "",
-    registeredAt: typeof item.createdAt === "string" ? item.createdAt : "",
+    registeredAt:
+      typeof item.createdAt === "string"
+        ? item.createdAt
+        : typeof item.createdAt === "object" && item.createdAt &&
+          typeof (item.createdAt as Record<string, unknown>).$date === "string"
+          ? (item.createdAt as Record<string, string>).$date
+          : "",
     ...(item.status === "pending" || item.status === "active" ? { status: item.status } : {}),
     ...(typeof item.profileImage === "string" || item.profileImage === null ? { profileImage: item.profileImage } : {}),
   };

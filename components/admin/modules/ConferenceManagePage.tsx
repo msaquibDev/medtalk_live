@@ -230,7 +230,6 @@ export function ConferenceManagePage() {
   const [registrationRows, setRegistrationRows] = useState<
     ConferenceRegistration[]
   >([]);
-  console.log("registrationRows", registrationRows);
   const [registrationPagination, setRegistrationPagination] = useState(
     emptyRegistrationPagination,
   );
