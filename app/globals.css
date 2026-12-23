@@ -89,7 +89,9 @@ textarea:focus-visible {
   outline: 3px solid var(--focus-ring);
   outline-offset: 2px;
 }
-input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="range"]):focus,
+input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not(
+    [type="submit"]
+  ):not([type="button"]):not([type="reset"]):not([type="range"]):focus,
 select:focus,
 textarea:focus {
   outline: none !important;
@@ -1422,11 +1424,24 @@ tbody td strong {
 .close-button {
   width: 29px;
   height: 29px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   border: 1px solid var(--line);
   background: var(--surface);
   border-radius: 6px;
   font-size: 19px;
   color: #718078;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+#confirm-title {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  white-space: normal;
+  line-height: 1.3;
 }
 .field {
   display: flex;
@@ -3785,5 +3800,13 @@ tbody td strong {
   font: inherit;
   font-size: 14px;
 }
-.select-field-search:focus { outline: none; border-color: #157967; }
-.select-field-no-results { margin: 0; padding: 10px; color: #6f8079; font-size: 13px; }
+.select-field-search:focus {
+  outline: none;
+  border-color: #157967;
+}
+.select-field-no-results {
+  margin: 0;
+  padding: 10px;
+  color: #6f8079;
+  font-size: 13px;
+}
