@@ -1117,16 +1117,14 @@ export function ConferenceManagePage() {
                 <thead>
                   <tr>
                     <th>FULL NAME</th>
-                    <th>REGISTRATION NUMBER</th>
                     <th>EMAIL ADDRESS</th>
                     <th>MOBILE</th>
                     <th>AFFILIATION</th>
-                    <th>CONFERENCE TYPE</th>
                     <th>REGISTERED AT</th>
                     <th>REGISTRATION STATUS</th>
                     <th>PAYMENT STATUS</th>
                     <th>AMOUNT</th>
-                    <th>PAYMENT METHOD</th>
+                    <th>PAYMENT REFERENCE</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1135,11 +1133,11 @@ export function ConferenceManagePage() {
                       <td>
                         <strong>{registration.userId?.fullName || "—"}</strong>
                       </td>
-                      <td>{registration.registrationNumber || "—"}</td>
+                      {/* <td>{registration.registrationNumber || "—"}</td> */}
                       <td>{registration.userId?.email || "—"}</td>
                       <td>{registration.userId?.mobile || "—"}</td>
                       <td>{registration.userId?.affiliation || "—"}</td>
-                      <td>{registration.conferenceType || "—"}</td>
+                      {/* <td>{registration.conferenceType || "—"}</td> */}
                       <td>{displayDate(registration.createdAt)}</td>
                       <td>
                         <span className="status-pill active-pill">
@@ -1152,7 +1150,7 @@ export function ConferenceManagePage() {
                         {registration.amount ?? "—"}{" "}
                         {registration.currency || ""}
                       </td>
-                      <td>{registration.paymentMethod || "—"}</td>
+                      {/* <td>{registration.paymentReference || "—"}</td> */}
                     </tr>
                   ))}
                 </tbody>
