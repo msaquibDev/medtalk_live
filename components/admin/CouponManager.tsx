@@ -47,6 +47,23 @@ type CouponPayload = {
   data?: unknown;
 };
 
+type BulkCouponEmailSummary = {
+  conferenceId: string;
+  conferenceName: string;
+  totalCoupons: number;
+  eligibleCoupons: number;
+  sentCount: number;
+  failedCount: number;
+  skippedExpiredCount: number;
+  failedEmails: Array<{
+    couponId: string;
+    fullName: string;
+    email: string;
+    couponCode: string;
+    message: string;
+  }>;
+};
+
 function readCoupon(value: unknown): Coupon | null {
   if (!value || typeof value !== "object") return null;
   const item = value as Record<string, unknown>;
@@ -210,6 +227,11 @@ export function CouponManager({
   const [deletingId, setDeletingId] = useState("");
   const [expiryUpdatingId, setExpiryUpdatingId] = useState("");
   const [expiryDates, setExpiryDates] = useState<Record<string, string>>({});
+  const [bulkSending, setBulkSending] = useState(false);
+  const [bulkSendError, setBulkSendError] = useState("");
+  const [bulkSendSummary, setBulkSendSummary] =
+    useState<BulkCouponEmailSummary | null>(null);
+  const [sendingCouponId, setSendingCouponId] = useState("");
   const [notice, setNotice] = useState("");
   const [viewCoupon, setViewCoupon] = useState<Coupon | undefined>();
   const [editExpiryCoupon, setEditExpiryCoupon] = useState<
@@ -489,6 +511,102 @@ export function CouponManager({
     });
   }
 
+  async function sendAllCouponEmails() {
+    if (bulkSending) return;
+    setBulkSending(true);
+    setBulkSendError("");
+    setBulkSendSummary(null);
+    try {
+      const response = await fetch(
+        `/api/admin/conferences/${encodeURIComponent(conferenceId)}/coupons/send-emails`,
+        { method: "POST" },
+      );
+      const payload = (await response
+        .json()
+        .catch(() => null)) as CouponPayload | null;
+      const data =
+        payload?.data && typeof payload.data === "object"
+          ? (payload.data as Record<string, unknown>)
+          : null;
+      const numericFields = [
+        "totalCoupons",
+        "eligibleCoupons",
+        "sentCount",
+        "failedCount",
+        "skippedExpiredCount",
+      ];
+      if (
+        !response.ok ||
+        payload?.success !== true ||
+        !data ||
+        typeof data.conferenceId !== "string" ||
+        typeof data.conferenceName !== "string" ||
+        numericFields.some((key) => typeof data[key] !== "number") ||
+        !Array.isArray(data.failedEmails)
+      ) {
+        throw new Error(
+          getMessage(payload, "Could not send coupon emails."),
+        );
+      }
+      const failedEmails = data.failedEmails.filter(
+        (entry): entry is BulkCouponEmailSummary["failedEmails"][number] =>
+          !!entry &&
+          typeof entry === "object" &&
+          ["couponId", "fullName", "email", "couponCode", "message"].every(
+            (key) => typeof (entry as Record<string, unknown>)[key] === "string",
+          ),
+      );
+      setBulkSendSummary({
+        conferenceId: data.conferenceId,
+        conferenceName: data.conferenceName,
+        totalCoupons: data.totalCoupons as number,
+        eligibleCoupons: data.eligibleCoupons as number,
+        sentCount: data.sentCount as number,
+        failedCount: data.failedCount as number,
+        skippedExpiredCount: data.skippedExpiredCount as number,
+        failedEmails,
+      });
+    } catch (error) {
+      setBulkSendError(
+        error instanceof Error ? error.message : "Could not send coupon emails.",
+      );
+    } finally {
+      setBulkSending(false);
+    }
+  }
+
+  async function sendCouponEmail(coupon: Coupon) {
+    if (sendingCouponId) return;
+    setSendingCouponId(coupon.id);
+    try {
+      const response = await fetch(
+        `/api/admin/conferences/${encodeURIComponent(conferenceId)}/coupons/${encodeURIComponent(coupon.id)}/send-email`,
+        { method: "POST" },
+      );
+      const payload = (await response
+        .json()
+        .catch(() => null)) as CouponPayload | null;
+      if (!response.ok || payload?.success !== true) {
+        throw new Error(getMessage(payload, "Could not send coupon email."));
+      }
+      const data =
+        payload?.data && typeof payload.data === "object"
+          ? (payload.data as Record<string, unknown>)
+          : null;
+      notify(
+        data && typeof data.email === "string"
+          ? `Coupon email sent to ${data.email}.`
+          : `Coupon email sent for ${coupon.couponCode}.`,
+      );
+    } catch (error) {
+      notify(
+        error instanceof Error ? error.message : "Could not send coupon email.",
+      );
+    } finally {
+      setSendingCouponId("");
+    }
+  }
+
   function exportCoupons() {
     downloadCsv(
       `meditalk-${conferenceName.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-coupons.csv`,
@@ -527,9 +645,76 @@ export function CouponManager({
             <strong>{coupons.length}</strong>
             <span>conference coupons</span>
           </div>
+          <button
+            className="secondary"
+            type="button"
+            onClick={() => void sendAllCouponEmails()}
+            disabled={bulkSending}
+          >
+            {bulkSending ? (
+              <>
+                <LoaderCircle className="spin" size={15} />
+                Sending…
+              </>
+            ) : (
+              "Send All Coupon Emails"
+            )}
+          </button>
           <ExportButton onClick={exportCoupons} />
         </div>
       </div>
+
+      {(bulkSendError || bulkSendSummary) && (
+        <section className="coupon-email-summary" aria-live="polite">
+          {bulkSendError ? (
+            <p className="form-error" role="alert">
+              {bulkSendError}
+            </p>
+          ) : bulkSendSummary ? (
+            <>
+              <div className="coupon-email-summary-head">
+                <div>
+                  <strong>Bulk coupon email summary</strong>
+                  <span>
+                    {bulkSendSummary.conferenceName}
+                  </span>
+                </div>
+              </div>
+              <div className="coupon-email-metrics">
+                <div><span>Total</span><strong>{bulkSendSummary.totalCoupons}</strong></div>
+                <div><span>Eligible</span><strong>{bulkSendSummary.eligibleCoupons}</strong></div>
+                <div><span>Sent</span><strong>{bulkSendSummary.sentCount}</strong></div>
+                <div><span>Failed</span><strong>{bulkSendSummary.failedCount}</strong></div>
+                <div><span>Skipped expired</span><strong>{bulkSendSummary.skippedExpiredCount}</strong></div>
+              </div>
+              {bulkSendSummary.failedEmails.length > 0 && (
+                <div className="table-scroll coupon-email-failures">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Coupon code</th>
+                        <th>Failure reason</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {bulkSendSummary.failedEmails.map((failure) => (
+                        <tr key={failure.couponId}>
+                          <td>{failure.fullName || "—"}</td>
+                          <td>{failure.email || "—"}</td>
+                          <td><code className="coupon-code">{failure.couponCode || "—"}</code></td>
+                          <td>{failure.message || "—"}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </>
+          ) : null}
+        </section>
+      )}
 
       <form className="coupon-import-panel" onSubmit={importCoupons}>
         <div className="coupon-import-copy">
@@ -667,6 +852,11 @@ export function CouponManager({
                       label={`coupon ${coupon.couponCode}`}
                       onView={() => void openDetails(coupon.slug)}
                       onEdit={() => startExpiryEdit(coupon)}
+                      onSendEmail={
+                        sendingCouponId === coupon.id
+                          ? undefined
+                          : () => void sendCouponEmail(coupon)
+                      }
                       onDelete={() => void deleteCoupon(coupon)}
                       deleteDescription={`Coupon ${coupon.couponCode} for ${coupon.email} will be permanently removed.`}
                     />

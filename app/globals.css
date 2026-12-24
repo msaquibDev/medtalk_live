@@ -2732,6 +2732,45 @@ tbody td strong {
   align-items: center;
   gap: 16px;
 }
+.coupon-email-summary {
+  padding: 16px 17px;
+  border-bottom: 1px solid var(--line-soft);
+  background: var(--surface-muted);
+}
+.coupon-email-summary-head {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.coupon-email-summary-head div {
+  display: grid;
+  gap: 3px;
+}
+.coupon-email-summary-head span {
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+.coupon-email-metrics {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(90px, 1fr));
+  gap: 8px;
+}
+.coupon-email-metrics div {
+  display: grid;
+  gap: 3px;
+  padding: 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.coupon-email-metrics span {
+  color: var(--text-secondary);
+  font-size: 10px;
+}
+.coupon-email-failures {
+  margin-top: 12px;
+  background: var(--surface);
+}
 .coupon-summary {
   display: flex;
   align-items: baseline;
@@ -3016,6 +3055,9 @@ tbody td strong {
     flex-wrap: wrap;
     justify-content: flex-start;
     gap: 10px;
+  }
+  .coupon-email-metrics {
+    grid-template-columns: repeat(2, minmax(90px, 1fr));
   }
   .coupon-import-controls {
     align-items: stretch;

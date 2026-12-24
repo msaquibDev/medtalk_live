@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Eye, MoreHorizontal } from "lucide-react";
+import { Eye, Mail, MoreHorizontal } from "lucide-react";
 import { useState } from "react";
 import {
   Popover,
@@ -17,6 +17,7 @@ export function RowActions({
   registeredUsersHref,
   onView,
   onEdit,
+  onSendEmail,
   onDelete,
   deleteDescription,
 }: {
@@ -26,6 +27,7 @@ export function RowActions({
   registeredUsersHref?: string;
   onView?: () => void;
   onEdit?: () => void;
+  onSendEmail?: () => void;
   onDelete?: () => void;
   deleteDescription?: string;
 }) {
@@ -65,6 +67,18 @@ export function RowActions({
               }}
             >
               Edit
+            </button>
+          )}
+          {onSendEmail && (
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                onSendEmail();
+              }}
+            >
+              <Mail size={14} />
+              Send Email
             </button>
           )}
           {manageHref && (
