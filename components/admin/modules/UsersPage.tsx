@@ -9,6 +9,7 @@ import { TablePagination } from "@/components/admin/TablePagination";
 import { downloadCsv } from "@/lib/csv";
 import { useAdminData } from "@/components/admin/AdminDataProvider";
 import { useRegisteredUsers } from "@/components/admin/RegisteredUsersProvider";
+import { Badge } from "@/components/ui/badge";
 import type { RegisteredUser } from "@/components/admin/model";
 import {
   UserProfileForm,
@@ -282,12 +283,9 @@ export function UsersPage() {
                       <td>{formatDate(user.registeredAt)}</td>
                       <td>
                         {user.status ? (
-                          <span
-                            className={`status-pill ${user.status === "active" ? "active-pill" : "inactive-pill"}`}
-                          >
-                            <i />
+                          <Badge variant={user.status === "active" ? "default" : "secondary"}>
                             {user.status === "active" ? "Active" : "Pending"}
-                          </span>
+                          </Badge>
                         ) : (
                           "—"
                         )}

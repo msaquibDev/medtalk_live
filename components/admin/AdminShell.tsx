@@ -13,6 +13,7 @@ import {
   Tags,
   Users,
 } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { AdminDataProvider } from "@/components/admin/AdminDataProvider";
 import {
   AdminProfileContext,
@@ -106,7 +107,9 @@ export function AdminShell({ children, initialProfile }: { children: ReactNode; 
                 >
                   <Icon size={19} strokeWidth={1.7} />
                   <span>{label}</span>
-                  {label === "Users" && userCount !== null && <b className="nav-count">{userCount.toLocaleString()}</b>}
+                  {label === "Users" && userCount !== null && (
+                    <Badge variant="secondary" className="nav-count">{userCount.toLocaleString()}</Badge>
+                  )}
                 </Link>
               ))}
             </nav>

@@ -8,6 +8,7 @@ import {
   VideoForm,
   type FacultyVideo,
 } from "@/components/admin/forms/VideoForm";
+import { Badge } from "@/components/ui/badge";
 import { RowActions } from "@/components/admin/RowActions";
 import { TableToolbar } from "@/components/admin/TableToolbar";
 import { downloadCsv } from "@/lib/csv";
@@ -147,10 +148,7 @@ export function FacultyManagePage() {
             {member.speciality} | {member.institute}
           </p>
         </div>
-        <span className="status-pill active-pill">
-          <i />
-          Active
-        </span>
+        <Badge variant="default">Active</Badge>
       </div>
       <div className="manage-tabs">
         {["Videos", "Registered users"].map((item) => (
@@ -206,7 +204,7 @@ export function FacultyManagePage() {
                       <strong>{video.title}</strong>
                     </td>
                     <td>
-                      <span className="speciality">{video.speciality}</span>
+                      <Badge variant="outline">{video.speciality}</Badge>
                     </td>
                     <td>
                       <a

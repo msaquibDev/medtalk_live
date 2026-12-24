@@ -222,9 +222,6 @@ button:disabled {
 }
 .nav-count {
   margin-left: auto;
-  color: #799087;
-  font-size: 10px;
-  font-weight: 500;
 }
 .sidebar-bottom {
   margin-top: auto;
@@ -833,41 +830,6 @@ tbody td strong {
   border-radius: 7px;
   font-size: 14px;
 }
-.status-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 5px 8px;
-  border-radius: 20px;
-  font-size: 9px;
-  background: var(--surface-muted);
-  color: var(--text-secondary);
-}
-.status-pill i,
-.status-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: currentColor;
-}
-.upcoming-pill,
-.active-pill {
-  background: var(--success-soft);
-  color: var(--success);
-}
-.inactive-pill {
-  background: var(--surface-muted);
-  color: var(--text-secondary);
-}
-.live-pill {
-  background: #fceee9;
-  color: #cc704e;
-}
-.recorded-pill,
-.redeemed-pill {
-  background: #f0eef6;
-  color: #7b6d9c;
-}
 .action-cell {
   text-align: center;
   vertical-align: middle;
@@ -1024,13 +986,6 @@ tbody td strong {
   background: #f3e9ed;
   color: #9e6e81;
 }
-.speciality {
-  background: #f2f6f3;
-  color: #5f796b;
-  padding: 5px 8px;
-  border-radius: 4px;
-  font-size: 9px;
-}
 .manage-button {
   background: var(--surface);
   border: 1px solid var(--line);
@@ -1157,10 +1112,6 @@ tbody td strong {
 }
 .tab-count {
   margin-left: 7px;
-  border-radius: 10px;
-  background: #edf3ef;
-  padding: 2px 6px;
-  color: #628374;
 }
 .manage-panel {
   overflow: hidden;
@@ -1342,12 +1293,6 @@ tbody td strong {
   display: grid;
   place-items: center;
   margin-bottom: 23px;
-}
-.future-tag {
-  font-size: 9px;
-  letter-spacing: 1.8px;
-  font-weight: 700;
-  color: #9aaf9f;
 }
 .future-card h1 {
   font-family: Georgia, serif;
@@ -2976,10 +2921,16 @@ tbody td strong {
 .coupon-expiry-editor .coupon-date-clear {
   flex: 0 0 auto;
 }
-.payment-id {
-  margin-top: 5px;
+.payment-method {
+  max-width: 100%;
+  text-transform: capitalize;
+}
+.table-scroll td.payment-id {
+  max-width: 145px;
   color: var(--text-secondary);
-  font-size: 11px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.35;
   overflow-wrap: anywhere;
 }
 .coupon-file-input {
@@ -3196,9 +3147,6 @@ tbody td strong {
   font-size: 12px;
 }
 .event-name small {
-  font-size: 11px;
-}
-.status-pill {
   font-size: 11px;
 }
 .metric-strip > strong {
@@ -3420,7 +3368,6 @@ tbody td strong {
 .not-found-brand small {
   font-size: 9px;
 }
-.speciality,
 .nav-count,
 .tab-count {
   font-size: 11px;
@@ -3433,8 +3380,7 @@ tbody td strong {
 .person .mini-avatar {
   font-size: 10px;
 }
-.event-name small,
-.future-tag {
+.event-name small {
   font-size: 11px;
 }
 .brand {
@@ -3640,10 +3586,6 @@ tbody td strong {
 .table-scroll .muted {
   font-size: 12px;
 }
-.table-scroll .status-pill,
-.table-scroll .speciality {
-  font-size: 12px;
-}
 .table-scroll .manage-button,
 .table-scroll .dots-button {
   font-size: 14px;
@@ -3659,9 +3601,6 @@ tbody td strong {
 .coupon-manager .table-scroll tbody td,
 .coupon-manager .table-scroll tbody td strong {
   font-size: 15px;
-}
-.coupon-manager .table-scroll .status-pill {
-  font-size: 12px;
 }
 .conference-table-image {
   width: 56px;

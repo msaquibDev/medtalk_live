@@ -10,6 +10,7 @@ import {
   Users,
 } from "lucide-react";
 import { useAdminData } from "@/components/admin/AdminDataProvider";
+import { Badge } from "@/components/ui/badge";
 import { PageHeading, StatCard } from "@/components/admin/PageHeading";
 import { ConferenceTable } from "@/components/admin/tables/ConferenceTable";
 
@@ -70,7 +71,7 @@ export function DashboardPage() {
               <h2>Community growth</h2>
               <p>Registration activity over the past 7 months</p>
             </div>
-            <span className="status-pill active-pill">+18.6% this period</span>
+            <Badge variant="default">+18.6% this period</Badge>
           </div>
           <div className="chart">
             <div className="chart-body">

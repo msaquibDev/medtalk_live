@@ -18,6 +18,7 @@ import { SelectField } from "@/components/admin/SelectField";
 import { TableToolbar } from "@/components/admin/TableToolbar";
 import { TablePagination } from "@/components/admin/TablePagination";
 import { downloadCsv } from "@/lib/csv";
+import { Badge } from "@/components/ui/badge";
 
 const tabs = ["Halls & video link", "Live Q&A", "Registered users", "Coupons"];
 type HallView = "all" | "active" | "active-all";
@@ -677,10 +678,9 @@ export function ConferenceManagePage() {
             {conference.start} | {conference.venue}
           </p>
         </div>
-        <span className={`status-pill ${conference.status.toLowerCase()}-pill`}>
-          <i />
+        <Badge variant={conference.status === "Active" || conference.status === "Live" ? "default" : "outline"}>
           {conference.status}
-        </span>
+        </Badge>
       </div>
       <div className="manage-tabs">
         {tabs.map((item) => (
@@ -692,7 +692,9 @@ export function ConferenceManagePage() {
           >
             {item}
             {item === "Live Q&A" && (
-              <span className="tab-count">{questionPagination.total}</span>
+              <Badge variant="secondary" className="tab-count">
+                {questionPagination.total}
+              </Badge>
             )}
           </button>
         ))}
@@ -813,12 +815,9 @@ export function ConferenceManagePage() {
                         </a>
                       </td>
                       <td>
-                        <span
-                          className={`status-pill ${hall.status.toLowerCase()}-pill`}
-                        >
-                          <i />
+                        <Badge variant={hall.status === "Active" ? "default" : "secondary"}>
                           {hall.status}
-                        </span>
+                        </Badge>
                       </td>
                       <td className="action-cell">
                         <RowActions
@@ -1149,7 +1148,8 @@ export function ConferenceManagePage() {
                     <th>REGISTRATION STATUS</th>
                     <th>PAYMENT STATUS</th>
                     <th>AMOUNT</th>
-                    <th> PAYMENT ID/ METHOD</th>
+                    <th>PAYMENT METHOD</th>
+                    <th>PAYMENT ID</th>
                     <th>PAID AT</th>
                   </tr>
                 </thead>
@@ -1165,10 +1165,15 @@ export function ConferenceManagePage() {
                       {/* <td>{registration.conferenceType || "—"}</td> */}
                       <td>{displayDate(registration.registeredAt)}</td>
                       <td>
-                        <span className="status-pill active-pill">
-                          <i />
+                        <Badge variant={
+                          registration.registrationStatus === "Cancelled" || registration.registrationStatus === "PaymentFailed"
+                            ? "destructive"
+                            : registration.registrationStatus === "Confirmed"
+                              ? "default"
+                              : "secondary"
+                        }>
                           {registration.registrationStatus || "—"}
-                        </span>
+                        </Badge>
                       </td>
                       <td>{registration.paymentStatus || "—"}</td>
                       <td>
@@ -1176,17 +1181,14 @@ export function ConferenceManagePage() {
                         {registration.currency || ""}
                       </td>
                       <td>
-                        <div className="payment-id">
-                          {registration.cashfreePaymentId || "—"}
-                        </div>
                         {registration.paymentMethod ? (
-                          <span className="status-pill active-pill">
-                            <i />
+                          <Badge variant="outline" className="payment-method">
                             {registration.paymentMethod}
-                          </span>
-                        ) : (
-                          "—"
-                        )}
+                          </Badge>
+                        ) : "—"}
+                      </td>
+                      <td className="payment-id" title={registration.cashfreePaymentId || undefined}>
+                        {registration.cashfreePaymentId || "—"}
                       </td>
                       <td>{displayDate(registration.paidAt)}</td>
                     </tr>

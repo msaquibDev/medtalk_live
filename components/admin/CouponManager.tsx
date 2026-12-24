@@ -21,6 +21,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { downloadCsv } from "@/lib/csv";
+import { Badge } from "@/components/ui/badge";
 
 export type Coupon = {
   id: string;
@@ -643,10 +644,17 @@ export function CouponManager({
                   <td>{coupon.email || "—"}</td>
                   <td>{coupon.mobile || "—"}</td>
                   <td>
-                    <span className="status-pill">
-                      <i />
+                    <Badge
+                      variant={
+                        coupon.status === "Expired"
+                          ? "destructive"
+                          : coupon.status === "Used"
+                            ? "secondary"
+                            : "default"
+                      }
+                    >
                       {coupon.status}
-                    </span>
+                    </Badge>
                   </td>
                   <td>{formatDate(coupon.couponExpiryDate || undefined)}</td>
                   <td>

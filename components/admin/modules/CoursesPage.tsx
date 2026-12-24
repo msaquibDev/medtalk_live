@@ -1,4 +1,5 @@
 ﻿import { BookOpen, PlayCircle, Stethoscope } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 
 export function CoursesPage() {
   return (
@@ -6,7 +7,7 @@ export function CoursesPage() {
       <div className="future-orbit">
         <BookOpen size={30} />
       </div>
-      <span className="future-tag">COMING SOON</span>
+      <Badge variant="outline">COMING SOON</Badge>
       <h1>Courses are on the way</h1>
       <p>
         We are shaping a dedicated space for medical learning. Course management

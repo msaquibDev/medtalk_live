@@ -2,6 +2,7 @@
 
 import type { Faculty } from "@/components/admin/model";
 import { RowActions } from "@/components/admin/RowActions";
+import { Badge } from "@/components/ui/badge";
 import { splitPhoneNumber } from "@/components/admin/countryCallingCodes";
 
 export function FacultyTable({
@@ -46,7 +47,7 @@ export function FacultyTable({
               <td>{splitPhoneNumber(row.phone).mobile}</td>
               <td>{row.institute}</td>
               <td>
-                <span>{row.speciality}</span>
+                <Badge variant="outline">{row.speciality}</Badge>
               </td>
               <td className="action-cell">
                 <RowActions

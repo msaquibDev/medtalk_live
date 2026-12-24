@@ -1,5 +1,6 @@
 import { X } from "lucide-react";
 import type { Hall } from "@/components/admin/forms/HallForm";
+import { Badge } from "@/components/ui/badge";
 
 export function HallDetailsDialog({
   hall,
@@ -77,12 +78,9 @@ export function HallDetailsDialog({
             <div>
               <dt>Status</dt>
               <dd>
-                <span
-                  className={`status-pill ${hall.status.toLowerCase()}-pill`}
-                >
-                  <i />
+                <Badge variant={hall.status === "Active" ? "default" : "secondary"}>
                   {hall.status}
-                </span>
+                </Badge>
               </dd>
             </div>
           </dl>

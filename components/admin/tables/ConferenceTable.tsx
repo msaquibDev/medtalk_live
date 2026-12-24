@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Conference, Speciality } from "@/components/admin/model";
 import { RowActions } from "@/components/admin/RowActions";
+import { Badge } from "@/components/ui/badge";
 
 export function ConferenceTable({
   rows,
@@ -74,18 +75,14 @@ export function ConferenceTable({
               <td>{row.amount}</td>
               <td>{row.type}</td>
               <td>
-                <span
-                  className={`status-pill ${dynamicStatus(row).toLowerCase()}-pill`}
-                >
-                  <i />
+                <Badge variant={dynamicStatus(row) === "Live" ? "default" : "outline"}>
                   {dynamicStatus(row)}
-                </span>
+                </Badge>
               </td>
               <td>
-                <span className={'status-pill ' + row.status.toLowerCase() + '-pill'}>
-                  <i />
+                <Badge variant={row.status === "Active" || row.status === "Live" ? "default" : "outline"}>
                   {row.status}
-                </span>
+                </Badge>
               </td>
               <td className="action-cell">
                 {compact ? (
