@@ -98,6 +98,25 @@ type ConferenceRegistration = {
   createdAt?: string;
 };
 
+type ConferenceRegisteredUser = {
+  userId: string;
+  fullName: string;
+  email: string;
+  mobile?: string | null;
+  registrationNumber: string;
+  conferenceType: string;
+  registrationStatus: string;
+  paymentStatus: string;
+  registeredAt: string;
+  paymentGateway?: string | null;
+  paymentMethod?: string | null;
+  cashfreeOrderId?: string | null;
+  cashfreePaymentId?: string | null;
+  amount: number;
+  currency: string;
+  paidAt?: string | null;
+};
+
 type RegistrationPagination = {
   page: number;
   limit: number;
@@ -228,7 +247,7 @@ export function ConferenceManagePage() {
   const [userSearch, setUserSearch] = useState("");
   const [userFilter, setUserFilter] = useState("All statuses");
   const [registrationRows, setRegistrationRows] = useState<
-    ConferenceRegistration[]
+    ConferenceRegisteredUser[]
   >([]);
   const [registrationPagination, setRegistrationPagination] = useState(
     emptyRegistrationPagination,
@@ -258,7 +277,6 @@ export function ConferenceManagePage() {
     setRegistrationLoading(true);
     setRegistrationError("");
     const params = new URLSearchParams({
-      conferenceId: String(conference?.id || ""),
       page: String(registrationPage),
       limit: String(emptyRegistrationPagination.limit),
     });
@@ -267,7 +285,7 @@ export function ConferenceManagePage() {
       params.set("registrationStatus", userFilter);
     try {
       const response = await fetch(
-        `/api/admin/conference-registrations?${params.toString()}`,
+        `/api/admin/conference-registrations/conference/slug/${encodeURIComponent(slug)}/users?${params.toString()}`,
         { cache: "no-store" },
       );
       const payload = (await response.json().catch(() => null)) as {
@@ -284,7 +302,7 @@ export function ConferenceManagePage() {
       ) {
         throw new Error(payload?.message || "Could not load registered users.");
       }
-      setRegistrationRows(payload.data as ConferenceRegistration[]);
+      setRegistrationRows(payload.data as ConferenceRegisteredUser[]);
       setRegistrationPagination(payload.pagination);
     } catch (error) {
       setRegistrationRows([]);
@@ -297,7 +315,7 @@ export function ConferenceManagePage() {
     } finally {
       setRegistrationLoading(false);
     }
-  }, [conference, registrationPage, userFilter, userSearch]);
+  }, [registrationPage, slug, userFilter, userSearch]);
 
   useEffect(() => {
     if (tab !== "Registered users") return;
@@ -597,28 +615,34 @@ export function ConferenceManagePage() {
           "Full name",
           "Email",
           "Mobile",
-          "Affiliation",
           "Conference type",
           "Registration status",
           "Payment status",
           "Amount",
+          "Currency",
           "Payment method",
-          "Coupon",
+          "Payment gateway",
+          "Cashfree order ID",
+          "Cashfree payment ID",
           "Registered at",
+          "Paid at",
         ],
         ...registrationRows.map((registration) => [
-          registration.registrationNumber || "",
-          registration.userId?.fullName || "",
-          registration.userId?.email || "",
-          registration.userId?.mobile || "",
-          registration.userId?.affiliation || "",
-          registration.conferenceType || "",
-          registration.registrationStatus || "",
-          registration.paymentStatus || "",
-          registration.amount ?? "",
+          registration.registrationNumber,
+          registration.fullName,
+          registration.email,
+          registration.mobile || "",
+          registration.conferenceType,
+          registration.registrationStatus,
+          registration.paymentStatus,
+          registration.amount,
+          registration.currency,
           registration.paymentMethod || "",
-          registration.couponId?.couponCode || registration.couponCode || "",
-          registration.createdAt || "",
+          registration.paymentGateway || "",
+          registration.cashfreeOrderId || "",
+          registration.cashfreePaymentId || "",
+          registration.registeredAt,
+          registration.paidAt || "",
         ]),
       ],
     );
@@ -1116,29 +1140,30 @@ export function ConferenceManagePage() {
               <table>
                 <thead>
                   <tr>
+                    {/* <th>REGISTRATION NUMBER</th> */}
                     <th>FULL NAME</th>
                     <th>EMAIL ADDRESS</th>
                     <th>MOBILE</th>
-                    <th>AFFILIATION</th>
+                    {/* <th>CONFERENCE TYPE</th> */}
                     <th>REGISTERED AT</th>
                     <th>REGISTRATION STATUS</th>
                     <th>PAYMENT STATUS</th>
                     <th>AMOUNT</th>
-                    <th>PAYMENT REFERENCE</th>
+                    <th> PAYMENT ID/ METHOD</th>
+                    <th>PAID AT</th>
                   </tr>
                 </thead>
                 <tbody>
                   {registrationRows.map((registration) => (
-                    <tr key={registration._id}>
-                      <td>
-                        <strong>{registration.userId?.fullName || "—"}</strong>
-                      </td>
+                    <tr key={registration.registrationNumber}>
                       {/* <td>{registration.registrationNumber || "—"}</td> */}
-                      <td>{registration.userId?.email || "—"}</td>
-                      <td>{registration.userId?.mobile || "—"}</td>
-                      <td>{registration.userId?.affiliation || "—"}</td>
+                      <td>
+                        <strong>{registration.fullName || "—"}</strong>
+                      </td>
+                      <td>{registration.email || "—"}</td>
+                      <td>{registration.mobile || "—"}</td>
                       {/* <td>{registration.conferenceType || "—"}</td> */}
-                      <td>{displayDate(registration.createdAt)}</td>
+                      <td>{displayDate(registration.registeredAt)}</td>
                       <td>
                         <span className="status-pill active-pill">
                           <i />
@@ -1150,7 +1175,20 @@ export function ConferenceManagePage() {
                         {registration.amount ?? "—"}{" "}
                         {registration.currency || ""}
                       </td>
-                      {/* <td>{registration.paymentReference || "—"}</td> */}
+                      <td>
+                        <div className="payment-id">
+                          {registration.cashfreePaymentId || "—"}
+                        </div>
+                        {registration.paymentMethod ? (
+                          <span className="status-pill active-pill">
+                            <i />
+                            {registration.paymentMethod}
+                          </span>
+                        ) : (
+                          "—"
+                        )}
+                      </td>
+                      <td>{displayDate(registration.paidAt)}</td>
                     </tr>
                   ))}
                 </tbody>

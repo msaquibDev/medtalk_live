@@ -2976,6 +2976,12 @@ tbody td strong {
 .coupon-expiry-editor .coupon-date-clear {
   flex: 0 0 auto;
 }
+.payment-id {
+  margin-top: 5px;
+  color: var(--text-secondary);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
 .coupon-file-input {
   display: none;
 }
