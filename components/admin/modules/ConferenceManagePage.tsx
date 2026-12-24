@@ -674,33 +674,33 @@ export function ConferenceManagePage() {
         ))}
       </div>
       <section className="panel manage-panel">
-        <div className="manage-panel-head">
-          <div>
-            <h2>{tab}</h2>
-            <p>
-              {tab === "Halls & video link"
-                ? "Set up rooms and streaming links for this conference."
-                : tab === "Live Q&A"
-                  ? "Review questions submitted by your attendees."
-                  : tab === "Registered users"
-                    ? "Attendees registered for this event."
-                    : "Generate, assign and update coupon codes."}
-            </p>
+        {tab !== "Coupons" && (
+          <div className="manage-panel-head">
+            <div>
+              <h2>{tab}</h2>
+              <p>
+                {tab === "Halls & video link"
+                  ? "Set up rooms and streaming links for this conference."
+                  : tab === "Live Q&A"
+                    ? "Review questions submitted by your attendees."
+                    : "Attendees registered for this event."}
+              </p>
+            </div>
+            {tab === "Halls & video link" && (
+              <button
+                className="primary"
+                type="button"
+                onClick={() => {
+                  setEditingHall(undefined);
+                  setHallFormError("");
+                  setHallFormOpen(true);
+                }}
+              >
+                + Add hall
+              </button>
+            )}
           </div>
-          {tab === "Halls & video link" && (
-            <button
-              className="primary"
-              type="button"
-              onClick={() => {
-                setEditingHall(undefined);
-                setHallFormError("");
-                setHallFormOpen(true);
-              }}
-            >
-              + Add hall
-            </button>
-          )}
-        </div>
+        )}
         {tab === "Halls & video link" && (
           <>
             <div className="table-toolbar hall-toolbar">

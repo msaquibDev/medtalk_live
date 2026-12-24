@@ -881,6 +881,7 @@ tbody td strong {
   height: 24px;
   min-width: 27px;
   border: 1px solid transparent;
+  padding: 0 6px;
   background: none;
   color: #87928c;
   border-radius: 5px;
@@ -1437,6 +1438,13 @@ tbody td strong {
   box-sizing: border-box;
 }
 #confirm-title {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  white-space: normal;
+  line-height: 1.3;
+}
+#confirm-description {
   max-width: 100%;
   overflow-wrap: anywhere;
   word-break: normal;
@@ -2774,12 +2782,10 @@ tbody td strong {
 .coupon-manager {
   overflow: hidden;
 }
-.coupon-toolbar {
+.coupon-manager-head-actions {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 15px 17px;
-  border-bottom: 1px solid #eef1ef;
+  gap: 16px;
 }
 .coupon-summary {
   display: flex;
@@ -2793,10 +2799,6 @@ tbody td strong {
 .coupon-summary span {
   font-size: 12px;
   color: #849188;
-}
-.coupon-toolbar-actions {
-  display: flex;
-  gap: 8px;
 }
 .coupon-create-form {
   display: grid;
@@ -2919,12 +2921,66 @@ tbody td strong {
   font-size: 11px;
 }
 .coupon-import-controls {
+  justify-content: flex-start;
   flex-wrap: wrap;
+}
+.coupon-import-expiry {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+.coupon-date-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.coupon-date-trigger {
+  height: 36px;
+  min-height: 36px;
+  justify-content: flex-start;
+  gap: 7px;
+  padding: 0 10px;
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.coupon-date-picker .coupon-date-trigger:hover:not(:disabled) {
+  background: var(--surface-hover);
+  border-color: #b9d6cc;
+  color: var(--green-dark);
+}
+.coupon-date-clear {
+  min-height: 30px;
+  padding: 0 6px;
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+.coupon-expiry-editor {
+  display: grid;
+  gap: 8px;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.coupon-expiry-editor .coupon-date-picker {
+  width: 100%;
+  min-width: 0;
+}
+.coupon-expiry-editor .coupon-date-trigger {
+  width: auto;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.coupon-expiry-editor .coupon-date-clear {
+  flex: 0 0 auto;
 }
 .coupon-file-input {
   display: none;
 }
 .coupon-import-controls > button {
+  height: 36px;
   min-height: 36px;
   display: inline-flex;
   align-items: center;
@@ -2934,7 +2990,8 @@ tbody td strong {
 }
 .coupon-file-name {
   min-width: 130px;
-  flex: 1;
+  max-width: 220px;
+  flex: 0 1 220px;
   overflow: hidden;
   color: var(--text-secondary);
   font-size: 12px;
@@ -2994,9 +3051,14 @@ tbody td strong {
   }
 }
 @media (max-width: 640px) {
-  .coupon-toolbar {
+  .coupon-manager-head {
     align-items: flex-start;
     gap: 12px;
+  }
+  .coupon-manager-head-actions {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 10px;
   }
   .coupon-import-controls {
     align-items: stretch;
@@ -3006,7 +3068,7 @@ tbody td strong {
     order: 1;
   }
   .coupon-import-controls > button:last-child {
-    margin-left: auto;
+    margin-left: 0;
   }
   .coupon-detail-list > div {
     grid-template-columns: 1fr;
